@@ -1,0 +1,146 @@
+[
+  {
+    "file": "toque-0.png",
+    "p": 0,
+    "overflow": 0,
+    "y": 0,
+    "canvas": 1,
+    "broken": 0
+  },
+  {
+    "file": "toque-1.png",
+    "p": 0.25,
+    "overflow": 0,
+    "y": 2409,
+    "canvas": 1,
+    "broken": 0
+  },
+  {
+    "file": "toque-2.png",
+    "p": 0.5,
+    "overflow": 0,
+    "y": 4818,
+    "canvas": 1,
+    "broken": 0
+  },
+  {
+    "file": "toque-3.png",
+    "p": 0.75,
+    "overflow": 0,
+    "y": 7226,
+    "canvas": 1,
+    "broken": 0
+  },
+  {
+    "file": "toque-4.png",
+    "p": 1,
+    "overflow": 0,
+    "y": 9635,
+    "canvas": 1,
+    "broken": 0
+  },
+  {
+    "file": "toque-5.png",
+    "p": 0,
+    "overflow": 0,
+    "y": 0,
+    "canvas": 1,
+    "broken": 0
+  },
+  {
+    "file": "desktop-0.png",
+    "p": 0,
+    "overflow": 0,
+    "y": 0,
+    "canvas": 1,
+    "broken": 0
+  },
+  {
+    "file": "desktop-1.png",
+    "p": 0.25,
+    "overflow": 0,
+    "y": 2229,
+    "canvas": 1,
+    "broken": 0
+  },
+  {
+    "file": "desktop-2.png",
+    "p": 0.5,
+    "overflow": 0,
+    "y": 4459,
+    "canvas": 1,
+    "broken": 0
+  },
+  {
+    "file": "desktop-3.png",
+    "p": 0.75,
+    "overflow": 0,
+    "y": 6688,
+    "canvas": 1,
+    "broken": 0
+  },
+  {
+    "file": "desktop-4.png",
+    "p": 1,
+    "overflow": 0,
+    "y": 8917,
+    "canvas": 1,
+    "broken": 0
+  },
+  {
+    "file": "desktop-5.png",
+    "p": 0,
+    "overflow": 0,
+    "y": 0,
+    "canvas": 1,
+    "broken": 0
+  },
+  {
+    "file": "baixo-0.png",
+    "p": 0,
+    "overflow": 0,
+    "y": 0,
+    "canvas": 1,
+    "broken": 0
+  },
+  {
+    "file": "baixo-1.png",
+    "p": 1,
+    "overflow": 0,
+    "y": 5300,
+    "canvas": 1,
+    "broken": 0
+  },
+  {
+    "file": "reduzido-0.png",
+    "p": 0,
+    "overflow": 0,
+    "y": 0,
+    "canvas": 1,
+    "broken": 0
+  },
+  {
+    "file": "reduzido-1.png",
+    "p": 1,
+    "overflow": 0,
+    "y": 9635,
+    "canvas": 1,
+    "broken": 0
+  },
+  {
+    "file": "sem-gl-0.png",
+    "p": 0,
+    "overflow": 0,
+    "y": 0,
+    "canvas": 1,
+    "broken": 0
+  },
+  {
+    "file": "sem-gl-1.png",
+    "p": 1,
+    "overflow": 0,
+    "y": 9031,
+    "canvas": 1,
+    "broken": 0
+  }
+]

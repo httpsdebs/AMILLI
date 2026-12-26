@@ -1,0 +1,33 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AMILLI — Parfums Botaniques</title><link rel="icon" href="./mark.svg"><link rel="stylesheet" href="./src/style.css"></head>
+<body>
+<a class="skip" href="#colecao">Ir à coleção</a>
+<header><button id="menu"><span class="bars"></span>Menu</button>
+<a href="#inicio" aria-label="Amilli, início"><img src="./mark.svg" alt=""></a>
+<div><button id="likes" aria-label="Favoritos"><svg viewBox="0 0 26 26"><path d="M13 23 3 13C-3 5 7-1 13 6 19-1 29 5 23 13Z"/></svg></button>
+<button id="bag" aria-label="Sacola"><svg viewBox="0 0 26 26"><path d="M4 8H22L23 23H3ZM9 10V6a4 4 0 0 1 8 0V10"/></svg><span></span></button></div></header>
+<main>
+<div id="inicio">
+<div class="frame">
+<picture><source media="(max-width:700px)" srcset="./images/inicio-m.webp"><img id="hero" alt="Botão de lírio branco coberto de orvalho na luz da manhã" src="./images/inicio.webp" fetchpriority="high"></picture>
+<div id="intro"><h1>AMILLI</h1><div class="signature">Parfums Botaniques</div><div class="ornament">✧</div><p>Memórias traduzidas em fragrâncias.</p></div>
+<div class="rail"><button id="sound"><svg viewBox="0 0 32 24"><path d="M2 10v5m4-9v13m4-16v18m4-13v9m4-12v14m4-17v20m4-15v10m4-7v5"/></svg><span>Som desligado</span></button>
+<a href="#desabrochar"><span class="down">↓</span>Role para explorar</a><a href="#desabrochar" aria-label="Próximo capítulo">01<i></i>11</a></div>
+<div id="bloom"><small>02 &nbsp; / &nbsp; O desabrochar</small></div>
+<div id="dew"><div></div><small>03 &nbsp; / &nbsp; O orvalho</small></div>
+<div id="stage"><canvas id="model" role="img" aria-label="Modelo tridimensional interativo"></canvas></div>
+<article id="reveal"><small>Amilli &nbsp; / &nbsp; Eau de Parfum</small><h2>Nº 1712</h2><p>Há lembranças que chegam antes das palavras.</p>
+<div class="tools"><button id="cap">Retirar tampa</button><button id="rotate">Girar</button><label>Luz <input id="light" type="range" min="-3" max="3" value="0" step=".1"></label><label>Zoom <input id="zoom" type="range" min=".72" max="1.6" value="1" step=".02"></label></div><a class="link" href="#1712">Conhecer a fragrância →</a></article>
+<article id="notes"><small>05 &nbsp; / &nbsp; Anatomia do Nº 1712</small><h2>Notas de <em>saída</em></h2><div></div><p></p><button id="nextNote">Próximas notas →</button></article>
+<article id="gesture"><small>06 &nbsp; / &nbsp; O gesto</small><h2>Na pele.</h2><button id="spray">Borrifar</button><a class="link" href="#colecao">Ver coleção ↓</a><output></output></article>
+<div id="fog"></div></div>
+<div id="desabrochar"></div><div id="orvalho"></div><div id="revelacao"></div><div id="anatomia"></div><div id="gesto"></div></div>
+<section id="colecao"><div class="portrait"></div><article aria-live="polite"></article></section>
+<section id="herbario"><div class="plate"></div><article><small>08 &nbsp; / &nbsp; Caderno botânico</small><h2>Herbário</h2><div id="filters"></div><div id="plants"></div><div id="specimen" aria-live="polite"></div></article></section>
+<section id="teste"><article aria-live="polite"></article></section>
+<section id="atelie"><img loading="lazy" src="./images/atelie.webp" alt="Caderno, flores e vidrarias em uma bancada iluminada"><article><small>10 &nbsp; / &nbsp; Amilli</small><h2>O ateliê</h2><p>Tudo começa com uma cena. Uma janela aberta, o avesso de uma folha, o cheiro fresco de uma pera cortada.</p><p>No caderno, cada detalhe encontra uma nota. A acidez da fruta abre espaço para o lírio. Quando a flor se recolhe, fica o calor do sândalo.</p></article></section>
+<section id="retorno"><article><img src="./mark.svg" alt="Amilli"><h2>O que permanece é aquilo que <em>sentimos.</em></h2><a href="#inicio" class="link">Voltar ao início ↑</a></article><i></i></section>
+</main>
+<footer><nav></nav>Projeto conceitual &nbsp; · &nbsp; Déborah Morales</footer>
+<dialog aria-label="Painel"><button id="close" aria-label="Fechar">×</button><div id="panel"></div></dialog>
+<div id="loader"><img src="./mark.svg" alt="Amilli"><button>Entrar</button></div>
+<script type="module" src="./src/main.js"></script></body></html>

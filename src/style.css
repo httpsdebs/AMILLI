@@ -1,0 +1,154 @@
+@import '@fontsource/cormorant-garamond/latin-400.css';
+@import '@fontsource/cormorant-garamond/latin-400-italic.css';
+@import '@fontsource/manrope/latin-500.css';
+*{box-sizing:border-box}
+:root{--paper:#f5efdf;--gold:#dec18d;--ink:#122117;--unit:100svh;--edge:4.35vw;background:var(--ink);color:var(--paper);font:500 16px Manrope,sans-serif}
+body,h1,h2,p{margin:0}
+a,button{color:inherit;text-decoration:none;cursor:pointer}
+button{background:none;border:none;padding:0;font:inherit}
+button,a,small,label,footer,.signature{font:500 11px Manrope,sans-serif;letter-spacing:.18em;text-transform:uppercase}
+button,a,label{display:inline-flex;align-items:center;justify-content:center;min-height:44px;gap:12px}
+:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.skip{position:fixed;top:-100px;background:var(--ink);padding:10px;z-index:12}.skip:focus{top:0}
+header,.rail{position:absolute;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;left:0;right:0;padding:0 var(--edge)}
+header{position:fixed;z-index:10;height:clamp(80px,13svh,140px);background:linear-gradient(#07110955,transparent);pointer-events:none}
+header>*{pointer-events:auto}
+header img,#loader img,#retorno img{width:clamp(52px,4.45vw,80px)}
+header div,.rail a:last-child{justify-self:end;display:flex;align-items:center;gap:16px}
+header button{min-width:40px}
+header svg,#sound svg{width:24px;fill:none;stroke:currentColor;stroke-width:1.35;stroke-linejoin:round}
+#menu,#sound{justify-self:start;gap:16px}
+.bars{width:32px;height:9px;border-block:1px solid}
+#bag{position:relative}#bag span:not(:empty){position:absolute;right:-6px;top:0;background:var(--gold);color:var(--ink);padding:2px 5px;border-radius:100%;letter-spacing:0}
+#inicio{height:calc(7 * var(--unit));position:relative}
+.frame{height:var(--unit);position:sticky;top:0;overflow:hidden;background:radial-gradient(ellipse at 70% 40%,#64674a,#1a2a1e 46%,#08110d)}
+#hero,#dew,#bloom,#stage,#fog{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+#hero{object-position:58% 44%;transform-origin:68% 42%}
+#intro{position:absolute;left:7.2%;width:43%;top:49.8%;transform:translateY(-50%);text-align:center;text-shadow:0 2px 24px #0d180c55}
+h1,h2,h3,p,.down{font:400 5vw/1 'Cormorant Garamond',serif}
+h1{font-size:11.1vw;letter-spacing:.02em;line-height:.94;transform:scaleX(1.036)}
+.signature{font-size:clamp(11px,1.05vw,22px);letter-spacing:.45em;padding-left:.45em;margin-top:1.25vw}
+.ornament{display:flex;align-items:center;justify-content:center;gap:13px;margin:2.5vw 0 1.45vw;color:var(--gold);font:24px/1 serif}
+.ornament:before,.ornament:after{content:'';height:1px;background:linear-gradient(90deg,transparent,#d5b67c);width:5.5vw}
+.ornament:after{transform:rotate(180deg)}
+p{font-size:clamp(21px,2.1vw,42px);line-height:1.22}
+#intro p{font-size:clamp(21px,2.05vw,46px);font-style:italic}
+.rail{bottom:4.3svh;align-items:end}
+.rail a:nth-child(2){flex-direction:column;gap:16px;padding-bottom:14px}
+.down{border:1px solid #e4d4ab99;border-radius:50%;font:24px/1 serif;display:grid;place-items:center;width:48px;height:48px;padding-bottom:4px}
+.rail i{width:7vw;height:1px;background:linear-gradient(90deg,var(--gold) 12%,#e4d4ab60 12%)}
+.rail a:last-child{font-size:13px;letter-spacing:.1em}
+#sound svg{width:31px;stroke:var(--gold)}
+#sound,.rail a:nth-child(2){font-size:10px}
+#inicio>.frame~div{position:absolute;pointer-events:none}
+#desabrochar{top:21%}#orvalho{top:35%}#revelacao{top:50%}#anatomia{top:66%}#gesto{top:82%}
+#bloom,#dew,#stage,.frame article,#fog{opacity:0}
+#bloom{background:linear-gradient(90deg,#0b170fe6,#112413bd),url(/images/inicio-m.webp) center/cover}
+#dew{background:url(/images/orvalho.webp) center 54%/cover}
+.frame small,#colecao small,#atelie small,#teste small{color:var(--gold)}
+#bloom small,#dew small{position:absolute;bottom:8%;left:7%;text-shadow:1px 1px 4px #000}
+#dew div{position:absolute;width:10vmin;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 25% 20%,white,transparent 8%),radial-gradient(circle at 60% 82%,#fff9,transparent 25%),url(/images/orvalho.webp) center/240%;box-shadow:inset 2px 3px 6px white,inset -5px -10px 10px #291c0959,2px 8px 15px #2c200c66}
+#stage{left:42%;width:58%;display:grid;place-items:center}
+canvas{width:100%;height:100%;min-width:0;min-height:0;touch-action:pan-y;cursor:grab}
+#stage{grid-template:100% / 100%}
+#fog{background:radial-gradient(ellipse at 48% 44%,#faf4db,#ddd6c000 69%);filter:blur(15px)}
+.frame article{position:absolute;top:50%;left:8%;transform:translateY(-50%);width:35%}
+article{width:min(40%,620px)}
+h2{font-size:clamp(55px,6.6vw,138px);line-height:.98;margin:24px 0}
+h3{font-size:32px;margin:25px 0 6px}
+article p{margin:18px 0}
+article button,.link,dialog button:not(#close){border-bottom:1px solid #bc995eaa;margin:6px 15px 6px 0}
+.tools{display:flex;flex-wrap:wrap;gap:4px 16px}
+input{width:95px;accent-color:var(--gold)}
+#notes button:not(#nextNote),#plants button{font:italic 23px 'Cormorant Garamond';text-transform:none;letter-spacing:0}
+[aria-pressed=true],button:hover,a:hover{color:var(--gold)}
+section{min-height:var(--unit);display:flex;align-items:center;justify-content:space-between;gap:4vw;padding:10vw 7vw}
+#colecao{background:var(--tone);transition:background .6s;perspective:1100px}
+.portrait,.plate,#atelie>img{width:min(43vw,75svh);aspect-ratio:1;position:relative}
+.portrait img,.plate img,.portrait canvas{width:100%;height:100%;object-fit:cover;display:block}
+.portrait canvas{position:absolute;inset:0}
+.portrait button{position:absolute;right:4%;bottom:4%;background:#141910dc;padding:0 15px}
+#colecao p+div,#specimen p,output,dialog p{font:500 15px/1.8 Manrope}
+#colecao article{width:46%}
+#colecao h2{font-size:clamp(48px,5.6vw,115px)}
+.switch{display:flex;gap:15px;align-items:center}
+.switch button{font:25px serif;border:0;width:44px;margin:0}
+#herbario,dialog{background:#f6e9cd;color:#243421;--gold:#845220}
+#herbario{flex-direction:row-reverse}
+.plate{overflow:hidden}.plate img{transition:transform .65s;mix-blend-mode:multiply}
+.plate button{position:absolute;inset:0;width:100%;align-items:end}
+#teste{background:#101b14;text-align:center;justify-content:center}
+#teste article{width:100%}#teste h2{font-size:clamp(40px,4.5vw,85px)}
+.choices{display:flex;gap:1.6vw;margin:5vh 0 3vh;justify-content:center}
+.choices button{flex-direction:column;margin:0;border:none;flex:1}
+.choices img{width:100%;aspect-ratio:.78;object-fit:cover;transition:transform .4s}
+.choices button:hover img{transform:translateY(-6px)}
+#atelie{background:#281e15}
+#retorno{background:linear-gradient(90deg,#0c170f 22%,transparent 70%),url(/images/retorno.webp) right center/auto 100% no-repeat;position:relative;overflow:hidden}
+#retorno h2{font-size:clamp(43px,5vw,96px)}
+#retorno i{position:absolute;left:72%;top:30%;background:linear-gradient(45deg,#785931,#fff8dc,#d5ac73);width:3vw;height:7vw;border-radius:90% 4% 90% 6%}
+footer{padding:5vw;text-align:center;font-size:10px}
+nav{display:flex;flex-wrap:wrap;gap:0 24px;justify-content:center;margin-bottom:30px}
+dialog{margin:0;width:min(100%,510px);max-width:100%;height:100dvh;max-height:100dvh;border:0;padding:70px 4%;overflow:auto}
+dialog::backdrop{background:#06120bc9}
+#close{position:absolute;right:20px;top:14px;font-size:31px;width:44px}
+dialog nav{display:grid;grid-template-columns:1fr}dialog nav a,dialog h2{font:30px 'Cormorant Garamond';letter-spacing:0;text-transform:none;justify-content:start}
+dialog h2{font-size:48px}
+#loader{position:fixed;inset:0;z-index:20;display:grid;place-content:center;background:#08170f;justify-items:center}
+[hidden]{display:none!important}
+@media(max-width:1000px){#intro{left:4%;width:49%}h1{font-size:12.5vw}#hero{object-position:49% center}section{padding:100px 5vw}article{width:47%}}
+@media(max-aspect-ratio: 1/1){
+#hero{object-position:90% 0;object-fit:cover;height:69%;mask-image:linear-gradient(#000 65%,transparent)}
+.frame{background:radial-gradient(ellipse at 80% 25%,#454b25,#111e10 62%,#091308)}
+#intro{left:0;width:100%;top:66%}
+h1{font-size:22vw}.signature{font-size:2.36vw;margin-top:2.5vw}
+.ornament{margin:4vw 0 2.6vw;font-size:18px}.ornament:before,.ornament:after{width:13vw}
+#intro p{font-size:5.55vw}
+.rail{bottom:2.5svh;align-items:center}.rail a:nth-child(2){padding:0;gap:9px;font-size:8px}
+.down{width:36px;height:36px;font-size:19px}
+#sound span{display:none}.rail a:last-child{font-size:10px;gap:6px}
+header div{gap:1px}header svg{width:21px}#menu{gap:9px;font-size:10px}.bars{width:23px}
+#stage{left:0;width:100%;top:6%;height:43%}
+.frame article{width:90%;left:5%;top:49%;transform:none;text-align:center}
+.frame article h2{font-size:clamp(32px,5.7svh,64px);margin:10px 0}
+.frame article p{font-size:clamp(17px,2.5svh,28px);margin:8px 0}
+.tools{justify-content:center;gap:0 8px}
+article button,.link,label,small{font-size:10px;margin:0 7px 0 0}
+#notes button:not(#nextNote){font-size:19px}
+input{width:82px}
+section,#herbario{flex-direction:column;justify-content:center;padding:92px 6vw 55px;gap:25px}
+article,#colecao article{width:100%}
+.portrait,.plate,#atelie>img{width:min(87vw,45svh)}
+h2,#colecao h2{font-size:12vw;margin:14px 0}
+.choices{flex-direction:column;gap:10px;margin:22px 0}
+.choices button{flex-direction:row;justify-content:start;gap:24px}.choices img{width:30%;height:9svh}
+#retorno{background:linear-gradient(transparent 35%,#0b160f 72%),url(/images/retorno-m.webp) top center/100% auto no-repeat;justify-content:end}
+#retorno i{width:6vw;height:13vw}
+}
+@media(max-height:550px) and (orientation:landscape){header{height:55px}header img{width:42px}.down{display:none}.rail{bottom:0}.frame article{width:48%;left:4%;top:55%}.frame article h2{font-size:33px;margin:5px 0}.frame article p{font-size:17px;margin:5px 0}.tools{gap:0}.frame button,.link{margin:0 8px 0 0}}
+.reduced *{transition:none!important;animation:none!important}
+@media(min-aspect-ratio:1001/1000){
+#hero{left:5%;width:100%;object-position:44% 0;mask-image:linear-gradient(90deg,transparent,#000 16%)}
+.frame{background:radial-gradient(ellipse at 70% 40%,#64674a,#1a2a1e 46%,#0c190f 85%)}
+.rail{background:linear-gradient(transparent,#05110980);bottom:0;padding-bottom:4svh;padding-top:4svh}
+}
+@media(max-aspect-ratio:1/1){
+#hero{top:7%;height:56%;object-position:74% 0;mask-image:linear-gradient(transparent,#000 9%,#000 62%,transparent)}
+#intro{top:67%}
+}
+
+#dew div{overflow:hidden}
+#dew div.reflection{inset:0;width:100%;transform:none;background:url(/images/1712-m.webp) center/cover;box-shadow:inset 0 0 14px #fff9}
+#stage canvas{mask-image:linear-gradient(90deg,transparent,#000 24%,#000 76%,transparent),linear-gradient(transparent,#000 12%,#000 92%,transparent);mask-composite:intersect}
+@media(max-aspect-ratio:1/1){#stage canvas{mask-image:linear-gradient(transparent,#000 12%,#000 92%,transparent)}}
+#gesture output{display:block}
+@media(min-aspect-ratio:1001/1000){#hero{left:6.7%}#intro{left:8.4%}}
+@media(max-aspect-ratio:1/1){#model{max-width:100%}}
+#dew canvas{border-radius:50%}
+#stage:has(canvas[hidden]){pointer-events:none!important}
+#herbario{background-color:#f7ecd3}
+#herbario .plate img{mask-image:radial-gradient(ellipse at center,#000 61%,transparent 81%)}
+.plate button{padding-bottom:5px}
+.plate button span{padding:9px;background:#f7ecd3}
+#colecao .portrait button{z-index:1}
+@media(max-aspect-ratio:1/1){#notes h2{font-size:min(9.6vw,5.6svh)}}
