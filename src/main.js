@@ -1,19 +1,39 @@
+import {quality} from './quality'
+import {discovery,accord} from './discovery'
 import {names,ids,colors,notes,lines,layers,plants,quiz} from './data'
 import {story} from './story'
 const $=s=>document.querySelector(s), dialog=$('dialog'),panel=$('#panel')
 const image=id=>import.meta.env.BASE_URL+'images/'+id+(innerWidth<=700?'-m':'')+'.webp'
 const read=(k,v)=>{try{return JSON.parse(localStorage.getItem('amilli.'+k))??v}catch{return v}}
-const save=(k,v)=>{try{localStorage.setItem('amilli.'+k,JSON.stringify(v))}catch{}}
-const state={reduced:read('motion',matchMedia('(prefers-reduced-motion: reduce)').matches),low:read('low',innerWidth<701||navigator.hardwareConcurrency<5)}
-const chapters=['Início','Desabrochar','Orvalho','Nº 1712','Anatomia','O gesto','Coleção','Herbário','Descubra sua fragrância','Ateliê','O retorno']
-const anchors=['inicio','desabrochar','orvalho','revelacao','anatomia','gesto','colecao','herbario','teste','atelie','retorno']
+const save=(k,v)=>{try{localStorage.setItem('amilli.'+k,JSON.stringify(v));return true}catch{return false}}
+const state=quality(read('quality',read('low',false)?'low':'auto'),read('motion',matchMedia('(prefers-reduced-motion: reduce)').matches))
+const chapters=['Início','Desabrochar','Orvalho','Nº 1712','Anatomia','O gesto','Coleção','Herbário','Encontre sua fragrância','Seu acorde','Ateliê','O retorno']
+const anchors=['inicio','desabrochar','orvalho','revelacao','anatomia','gesto','colecao','herbario','teste','acorde','atelie','retorno']
 const nav=chapters.map((c,i)=>'<a href="#'+anchors[i]+'">'+c+'</a>').join('')
 $('footer nav').innerHTML=nav
 const hide=()=>$('#loader').hidden=true
 $('#loader button').onclick=hide
 Promise.allSettled([$('#hero').decode(),document.fonts.ready]).then(hide)
 const film=story(state,image,layers)
-let bag=read('bag',[0,0,0,0,0]),likes=read('likes',[]),current=0,view=false
+const sizes=[30,50,100],oldBag=read('bag',[]),saved=read('volumes',null)
+const bag=ids.flatMap((_,i)=>sizes.map((size,j)=>{
+ const n=saved?.[3*i+j]??(size===50?oldBag?.[i]:0)
+ return Number.isInteger(n)&&n>0&&n<=999?n:0
+}))
+const storedLikes=read('likes',[])
+let likes=Array.isArray(storedLikes)?ids.map((_,i)=>i).filter(i=>storedLikes.includes(i)):[],current=0,view=false
+let volume=1,compare=[]
+const families=['Floral verde','Floral ambarado','Floral fresco','Amadeirado resinoso','Cítrico solar']
+const chords=[['Bergamota, pera, folhas','Lírio, jasmim, magnólia','Almíscar, sândalo, âmbar'],['Ameixa e pimenta rosa','Rosa escura','Patchouli e âmbar'],['Chá branco e bergamota','Jasmim e lótus','Almíscar'],['Cedro','Sândalo e vetiver','Baunilha e resinas'],['Mandarina','Flor de laranjeira e neroli','Mel e âmbar']]
+function comparisons(){
+ show('<h2>Contrapontos</h2><p>Escolha até três fragrâncias.</p>'+names.map((n,i)=>'<button data-compare="'+i+'" aria-pressed="'+compare.includes(i)+'" '+(compare.length>=3&&!compare.includes(i)?'disabled':'')+'>'+n+'</button>').join('')+compare.map(i=>'<div class="pair"><img src="'+image(ids[i])+'" alt=""><a href="#'+ids[i]+'">'+names[i]+' →</a><p>'+families[i]+' · intensidade '+[4,9,2,8,6][i]+'/10</p>'+chords[i].map((text,k)=>'<p><em>'+['Saída','Coração','Fundo'][k]+'</em> · '+text+'</p>').join('')+'</div>').join(''))
+ panel.querySelectorAll('[data-compare]').forEach(b=>b.onclick=()=>{
+  const i=+b.dataset.compare
+  compare=compare.includes(i)?compare.filter(x=>x!==i):[...compare,i]
+  comparisons()
+  panel.querySelector('[data-compare="'+i+'"]').focus()
+ })
+}
 function show(html){panel.innerHTML=html;if(!dialog.open)dialog.showModal()}
 $('#close').onclick=()=>dialog.close()
 dialog.onclick=e=>{if(e.clientX>dialog.offsetWidth)dialog.close()}
@@ -21,23 +41,27 @@ $('#menu').onclick=()=>{
 show('<nav>'+nav+'</nav><button id="motion"></button><button id="quality"></button>')
 function update(){
  $('#motion').textContent=state.reduced?'Ativar animações':'Reduzir movimento'
- $('#quality').textContent='Qualidade • '+(state.low?'Econômica':'Alta')
+ $('#quality').textContent='Qualidade • '+state.name
 }
 update()
 $('#motion').onclick=()=>{state.reduced=!state.reduced;save('motion',state.reduced);film.refresh();update()}
-$('#quality').onclick=()=>{state.low=!state.low;save('low',state.low);film.refresh();update()}
+$('#quality').onclick=()=>{state.next();save('quality',state.profile);film.refresh();update()}
 }
 function count(){$('#bag span').textContent=bag.reduce((a,b)=>a+b,0)||'';$('#likes svg').style.fill=likes.length?'var(--gold)':'none'}
 count()
 function list(fav){
  let rows=''
- names.forEach((name,i)=>{
- if(fav?!likes.includes(i):!bag[i])return
- rows+='<div><a href="#'+ids[i]+'">'+name+'</a><br>'+(fav?'':'<button aria-label="Diminuir" data-n="-1" data-i="'+i+'">−</button>'+bag[i]+' &nbsp; <button aria-label="Aumentar" data-n="1" data-i="'+i+'">+</button>')+'<button data-n="0" data-i="'+i+'">Remover</button></div>'
+ bag.forEach((qty,key)=>{
+  const i=Math.floor(key/3),j=key%3
+  if(fav?j!==1||!likes.includes(i):!qty)return
+  rows+=`<div class="pair"><img alt="" src="${image(ids[i])}"><a href="#${ids[i]}">${names[i]}</a><br>
+   ${fav?'':`<small>${sizes[j]} ml</small> <button aria-label="Diminuir" data-n="-1" data-i="${key}">−</button>${qty} <button aria-label="Aumentar" data-n="1" data-i="${key}">+</button>`}
+   <button data-n="0" data-i="${fav?i:key}">Remover</button></div>`
  })
- show('<h2>'+(fav?'Favoritos':'Sacola')+'</h2>'+(fav?'':'<p>Experiência demonstrativa, sem cobranças ou pedidos reais.</p>')+(rows||'<p>Nenhuma fragrância por aqui.</p>')+'<a class="link" href="#colecao">Explorar coleção →</a>')
+ show('<h2>'+(fav?'Favoritos':'Sacola')+'</h2>'+(fav?'':'<p>Experiência demonstrativa, sem cobranças ou pedidos reais.</p>')+(rows||'<p>Nenhuma fragrância por aqui.</p>')+(!fav&&rows?'<button id="empty">Esvaziar sacola</button>':'')+'<a class="link" href="#colecao">Explorar coleção →</a>')
+ if($('#empty'))$('#empty').onclick=()=>{bag.fill(0);save('volumes',bag);count();list(false)}
  panel.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,n=+b.dataset.n
- if(fav){likes=likes.filter(x=>x!==i);save('likes',likes);updateFav()}else{bag[i]=n?bag[i]+n:0;save('bag',bag)}
+ if(fav){likes=likes.filter(x=>x!==i);save('likes',likes);updateFav()}else{bag[i]=n?Math.min(999,bag[i]+n):0;save('volumes',bag)}
  count();list(fav);(panel.querySelector('[data-i="'+i+'"][data-n="'+n+'"]')||$('#close')).focus()})
 }
 $('#likes').onclick=()=>list(true);$('#bag').onclick=()=>list(false)
@@ -45,27 +69,34 @@ const portrait=$('.portrait'),collection=$('#colecao')
 function updateFav(){$('#fav').textContent=likes.includes(current)?'Retirar dos favoritos':'Favoritar'}
 const move=d=>location.hash=ids[(current+d+5)%5]
 function product(i){
- const prev=current;current=i
+ const prev=current,focus=document.activeElement?.getAttribute('aria-label');current=i
+ document.title=names[i]+' · AMILLI — Parfums Botaniques'
  collection.style.setProperty('--tone',colors[i])
  portrait.innerHTML='<img alt="Frasco de '+names[i]+'" loading="lazy" src="'+image(ids[i])+'"><button id="view">Explorar 3D</button>'
- if(!state.reduced&&prev!==i)portrait.animate([{transform:'translateX('+Math.sign(i-prev)*8+'%) rotateY(18deg)',opacity:.3},{transform:'none',opacity:1}],{duration:600})
- $('#colecao article').innerHTML='<small>07 &nbsp; / &nbsp; Coleção · Eau de Parfum</small><h2>'+names[i]+'</h2><p>'+lines[i]+'</p><div>'+notes[i]+'</div><div class="switch"><button aria-label="Anterior">←</button>0'+(1+i)+' / 05<button aria-label="Próxima">→</button></div><button id="add">Adicionar à sacola</button><button id="fav"></button><button id="share">Copiar link</button>'
+ if(!state.reduced&&prev!==i)portrait.animate([{transform:'translateX('+Math.sign(i-prev)*8+'%) ',opacity:.3},{transform:'none',opacity:1}],{duration:600})
+ $('#colecao article').innerHTML='<small>Coleção · '+families[i]+' · Eau de Parfum</small><h2>'+names[i]+'</h2><p>'+lines[i]+'</p><div>'+notes[i]+'</div><div class="switch"><button aria-label="Anterior">←</button>0'+(1+i)+' / 05<button aria-label="Próxima">→</button></div><div id="sizes" aria-label="Volume"></div><button id="add">Adicionar à sacola</button><button id="fav"></button><button id="compare">Comparar</button><button id="share">Copiar link</button>'
  $('.switch button').onclick=()=>move(-1);$('.switch button:last-child').onclick=()=>move(1)
  updateFav()
  $('#fav').onclick=()=>{likes=likes.includes(i)?likes.filter(x=>x!==i):[...likes,i];save('likes',likes);count();updateFav()}
- $('#add').onclick=()=>{bag[i]++;save('bag',bag);count();list(false)}
+ $('#sizes').innerHTML=sizes.map((n,j)=>'<button aria-pressed="'+(j===volume)+'">'+n+' ml</button>').join('')
+ const sizeButtons=[...$('#sizes').children]
+ sizeButtons.forEach((b,j)=>b.onclick=()=>{volume=j;sizeButtons.forEach((x,k)=>x.setAttribute('aria-pressed',j===k))})
+ $('#compare').onclick=()=>{if(!compare.includes(i))compare=[i,...compare.slice(0,2)];comparisons()}
+ if(['Anterior','Próxima'].includes(focus))collection.querySelector('[aria-label="'+focus+'"]').focus({preventScroll:true})
+ $('#add').onclick=()=>{const key=i*3+volume;bag[key]=Math.min(999,bag[key]+1);save('volumes',bag);count();list(false)}
  $('#share').onclick=async e=>{const link=location.href.split('#')[0]+'#'+ids[i];try{await navigator.clipboard.writeText(link);e.target.textContent='Link copiado'}catch{show('<p>Link da fragrância</p><input readonly aria-label="Link">');$('dialog input').value=link;$('dialog input').select()}}
  $('#view').onclick=()=>{view=!view;toggle()}
  function toggle(){film.gallery(view?portrait:null,i,names[i]);$('#view').textContent=view?'Ver fotografia':'Explorar 3D'}
  toggle()
 }
 let x
-portrait.ontouchstart=e=>x=e.touches[0].clientX
-portrait.ontouchend=e=>{const d=x-e.changedTouches[0].clientX;if(!view&&Math.abs(d)>48)move(Math.sign(d))}
-document.addEventListener('keydown',e=>{const r=collection.getBoundingClientRect();if(!dialog.open&&r.top<innerHeight*.4&&r.bottom>innerHeight*.6&&['ArrowLeft','ArrowRight'].includes(e.key)){move(e.key==='ArrowLeft'?-1:1);e.preventDefault()}})
+portrait.ontouchstart=e=>x=e.target.closest('button,input,select')?null:e.touches[0]
+portrait.ontouchend=e=>{if(!x)return;const d=x.clientX-e.changedTouches[0].clientX,dy=x.clientY-e.changedTouches[0].clientY;if(!view&&Math.abs(d)>Math.max(48,Math.abs(dy)*1.4))move(Math.sign(d))}
+document.addEventListener('keydown',e=>{const r=collection.getBoundingClientRect();if(!e.target.matches('input,select,textarea')&&!dialog.open&&r.top<innerHeight*.4&&r.bottom>innerHeight*.6&&['ArrowLeft','ArrowRight'].includes(e.key)){move(e.key==='ArrowLeft'?-1:1);e.preventDefault()}})
 function route(){
  const hash=location.hash.slice(1),i=ids.indexOf(hash)
  if(i>=0||hash==='colecao'){product(Math.max(0,i));collection.scrollIntoView();return}
+ document.title='AMILLI — Parfums Botaniques'
  if(anchors.includes(hash))$('#'+hash).scrollIntoView()
 }
 product(0);window.addEventListener('hashchange',route)
@@ -81,33 +112,32 @@ function herb(filter='Todos',index=0){
  $('#specimen').innerHTML='<h3><em>'+latin+'</em></h3><p>'+text+'</p><a class="link" href="#'+ids[i]+'">Em '+names[i]+' →</a>'
 }
 herb()
-const test=$('#teste article')
-function question(answers=[]){
- const k=answers.length,q=quiz[k]
- test.innerHTML='<small>09 &nbsp; / &nbsp; Descubra sua fragrância</small>'
- if(q){
- test.innerHTML+='<h2>'+q[0]+'</h2><div class="choices">'+ids.map((id,i)=>'<button><img loading="lazy" alt="" src="'+image([['retorno','rosa','brume','cedro','mandarina'],['inicio','velours','brume','bois','soleil'],['orvalho','velours','brume','bois','mandarina']][k]?.[i]||id)+'">'+q[i+1]+'</button>').join('')+'</div><small>0'+(k+1)+' / 05</small>'
- test.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>question([...answers,i]))
- if(k)test.insertAdjacentHTML('beforeend',' <button id="prev">Voltar</button>')
- if(k)$('#prev').onclick=()=>question(answers.slice(0,-1))
- }else{
- const score=i=>answers.filter(a=>a===i).length
- const [a,b]=ids.map((_,i)=>i).sort((a,b)=>score(b)-score(a)||answers.lastIndexOf(b)-answers.lastIndexOf(a)||[2,3,0,1,0][answers[0]]===a&&-1||0)
- test.innerHTML+='<h2>'+names[a]+'</h2><img width="155" alt="" src="'+image(ids[a])+'"><p>'+answers.map((v,j)=>v===a?quiz[j][a+1]:'').filter(Boolean).join(' · ')+'<br>'+lines[a]+'</p><div>Cada escolha vale um ponto. Em empate, prevalece a escolha mais recente.</div><a class="link" href="#'+ids[a]+'">Conhecer '+names[a]+' ('+score(a)+')</a> <a class="link" href="#'+ids[b]+'">Outra opção · '+names[b]+' ('+score(b)+')</a> <button>Refazer</button>'
- $(' #teste button').onclick=()=>question()
- }
- if(k)test.querySelector('button,a').focus({preventScroll:true})
+discovery($('#teste article'),image)
+accord($('#acorde'),read,save)
+let audio,master,playing=false
+const volumeControl=$('#volume')
+volumeControl.value=read('volume',40)
+function audioState(){
+ const on=playing&&!document.hidden
+ $('#sound').setAttribute('aria-pressed',String(playing))
+ $('#sound span').textContent=playing?'Som ligado':'Som desligado'
+ volumeControl.hidden=!playing
+ if(!audio)return
+ if(on)audio.resume()
+ master.gain.setTargetAtTime(on?volumeControl.value/100:0,audio.currentTime,.05)
+ if(!on)setTimeout(()=>{if(!playing||document.hidden)audio.suspend()},260)
 }
-question()
-let audio
+document.addEventListener('visibilitychange',audioState)
+volumeControl.oninput=()=>{save('volume',+volumeControl.value);audioState()}
 $('#sound').onclick=()=>{
  if(!audio){audio=new AudioContext()
  const noise=audio.createBuffer(1,audio.sampleRate*5,audio.sampleRate),samples=noise.getChannelData(0)
  for(let i=0;i<samples.length;i++)samples[i]=(Math.random()-.5)*.045
  const src=audio.createBufferSource(),filter=audio.createBiquadFilter(),wind=audio.createOscillator(),gain=audio.createGain()
  wind.frequency.value=.12;gain.gain.value=340;wind.connect(gain).connect(filter.frequency);wind.start()
- filter.frequency.value=780;src.buffer=noise;src.loop=true;src.connect(filter).connect(audio.destination);src.start()
- }else if(audio.state==='running')audio.suspend();else audio.resume()
- audio.onstatechange=sync;function sync(){$('#sound span').textContent=audio.state==='running'?'Som ligado':'Som desligado'}sync()
+ filter.frequency.value=780;src.buffer=noise;src.loop=true;master=audio.createGain();master.gain.value=0
+ src.connect(filter).connect(master).connect(audio.destination);src.start()
+ }
+ playing=!playing;audioState()
 }
 route()
