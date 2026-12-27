@@ -34,6 +34,7 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     permissions:
+      actions: read
       pages: write
       id-token: write
     environment:
@@ -42,6 +43,23 @@ jobs:
     outputs:
       url: ${{ steps.publish.outputs.page_url }}
     steps:
+      - name: Aguardar publicação automática da branch, se estiver ativa
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # In branch mode GitHub can publish the raw source over the Vite build.
+          mode=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type)
+          if [ "$mode" != legacy ]; then exit 0; fi
+          for attempt in {1..60}; do
+            state=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$GITHUB_SHA&per_page=100" \
+              --jq '[.workflow_runs[] | select(.event=="dynamic" and .name=="pages build and deployment") | .status] | first // "absent"')
+            echo "Pages da branch — $state"
+            if [ "$state" = completed ]; then exit 0; fi
+            if [ "$state" = absent ] && [ "$attempt" -ge 4 ]; then exit 0; fi
+            sleep 5
+          done
+          exit 1
       - id: publish
         uses: actions/deploy-pages@v4
 

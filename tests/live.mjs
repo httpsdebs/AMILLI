@@ -22,20 +22,37 @@ try {
       hasTouch: width < 700,
     })
     const errors = []
-    page.on('pageerror', (e) => errors.push(e.message))
+    page.on('pageerror', (e) => {
+      console.error(e.message)
+      errors.push(e.message)
+    })
     page.on('response', (r) => {
-      if (r.status() >= 400) errors.push(r.url())
+      if (r.status() >= 400) {
+        console.error(r.status(), r.url())
+        errors.push(r.url())
+      }
     })
     page.on('console', (m) => {
-      if (m.type() === 'error') errors.push(m.text())
+      if (m.type() === 'error') {
+        console.error(m.text())
+        errors.push(m.text())
+      }
     })
     await page.addInitScript(() =>
       localStorage.setItem('amilli.quality', JSON.stringify('balanced')),
     )
-    const response = await page.goto(base.href, {
+    console.log('Viewport', width, height)
+    const url = new URL(base)
+    url.searchParams.set('build', process.env.GITHUB_SHA || 'check')
+    const response = await page.goto(url.href, {
       waitUntil: 'domcontentloaded',
     })
     assert(response.ok())
+    assert(
+      await page.locator('script[src^="/AMILLI/assets/"]').count(),
+      'O Pages ainda está servindo o código-fonte',
+    )
+    page.setDefaultTimeout(60000)
     await page.waitForSelector('#loader', { state: 'hidden' })
     for (const hash of ['inicio', 'desabrochar', 'revelacao', 'colecao']) {
       await page.evaluate((hash) => {
