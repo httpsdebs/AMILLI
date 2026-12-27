@@ -1,0 +1,91 @@
+:root{--forest:#192b21;--moss:#343d29;--olive:#687354;--sage:#8b927a;--champagne:#c5a66d;--antique:#aa8953;--ivory:#f0e9db;--vellum:#e7ddc9;--cream:#f7f2e8;--wine:#481d28;--wood:#271d18;--black:#171410;--paper:var(--ivory);--gold:#e1c99c;--ink:#0e1b13;--shade:#070e09a6;--curve:cubic-bezier(.22,.68,.21,1);--edge:max(4.35vw,env(safe-area-inset-left),env(safe-area-inset-right))}
+::selection{color:var(--black);background:var(--champagne)}
+#intro h1{transform:none;line-height:0;font-size:0;margin:auto;background:linear-gradient(112deg,#e0c79e,#fff8ed 33%,#f5e9d7 70%,#d5c5a4);mask:url(/wordmark.svg) center/contain no-repeat;aspect-ratio:772/143;width:100%}
+#intro h1 span{position:absolute;width:1px;height:1px;overflow:hidden}
+#intro .signature{margin-top:2vw}
+#intro .ornament{margin-top:2.2vw}
+#intro .ornament svg{height:27px;width:22px}
+#loader img{filter:drop-shadow(0 1px 1px #000);animation:glint 1.8s var(--curve) both}
+@keyframes glint{0%{filter:brightness(.55)}56%{filter:brightness(1.55)}}
+header{padding-top:env(safe-area-inset-top)}
+header button,#sound,.rail a,.down{min-width:44px;min-height:44px}
+#sound:focus-visible{outline-offset:1px}
+#bloom{background:radial-gradient(ellipse at 62% 22%,#78805a59,transparent 50%),linear-gradient(120deg,#0b190f,#273621 57%,#101e16)}
+#bloom:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(125deg,transparent 0 11%,#0c160caa 15%,transparent 19%);filter:blur(5vmin)}
+#dew div.reflection{background:transparent;box-shadow:none}
+#dew>div{will-change:transform}
+#dew small{background:linear-gradient(90deg,#10190db3,transparent);padding:10px 25px 10px 10px}
+#stage canvas{mask-image:linear-gradient(90deg,transparent,#000 19%,#000 81%,transparent),linear-gradient(transparent,#000 9%,#000 90%,transparent);mask-composite:intersect}
+#inicio .frame article{z-index:2}
+#gesture output{min-height:3em}
+#inicio .tools button{min-height:44px}
+#ensemble{background:var(--wood);margin:0;position:relative}
+#ensemble img{display:block;width:100%;height:auto;max-height:95svh;object-fit:cover;object-position:center 65%}
+#ensemble figcaption{position:absolute;inset:auto 0 0;padding:6vw 6vw 3vw;background:linear-gradient(transparent,var(--shade));font:italic clamp(26px,4vw,76px)/1.05 'Cormorant Garamond'}
+#ensemble a{float:right}
+#ensemble img{mask-image:linear-gradient(transparent,black 14%)}
+#colecao .portrait img{object-position:center}
+#colecao .portrait button{color:var(--cream)}
+:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+@media(max-aspect-ratio:1/1){
+ #intro h1{width:82%}
+ #intro .signature{margin-top:4vw;font-size:clamp(10px,2.5vw,15px)}
+ #intro .ornament{margin-top:3vw}
+ #intro .ornament svg{height:20px}
+ #intro p{font-size:clamp(18px,5.4vw,32px)}
+ .rail{padding-bottom:env(safe-area-inset-bottom)}
+ #stage canvas{mask-image:linear-gradient(transparent,#000 10%,#000 90%,transparent)}
+ #ensemble figcaption{position:static;padding:22px 6vw;display:grid;gap:10px}
+ #ensemble a{justify-self:start}
+ #inicio .tools{gap:0 12px}
+ #inicio .tools button{margin:0}
+}
+@media(max-height:700px) and (orientation:portrait){
+ #intro{top:64%}#hero{top:9%;height:49%}
+ #intro .ornament{margin:2vw 0}
+ .rail{bottom:1.5svh}
+ #inicio .tools button{font-size:9px;letter-spacing:.09em}
+ #reveal h2,#notes h2{margin:4px 0}
+ #reveal .link{margin-top:1px}
+}
+@media(prefers-reduced-motion:reduce){#loader img{animation:none}}
+#stage.flower canvas{mask-image:none}
+.profile{display:flex;align-items:center;justify-content:center;gap:4vw;margin:32px auto}
+.profile svg,#composition svg{width:min(70vw,300px)}
+.profile>div{text-align:left}
+summary,select{cursor:pointer}
+table{border-collapse:collapse}th,td{font-size:13px;border-bottom:1px solid #dec18d55;text-align:left;padding:7px}
+#acorde{background:linear-gradient(125deg,#1d291c,#3f321c)}
+#acorde label{display:flex;justify-content:space-between;border-block-end:1px solid #dec18d55;gap:12px;margin-bottom:8px}
+#acorde select{background:var(--ink);color:var(--paper);font:22px 'Cormorant Garamond';padding:8px;border:0;max-width:65%}
+#composition{text-align:center}
+#composition svg{display:block;margin:auto}
+#composition svg g,.profile svg g{animation:germinate .7s var(--curve)}
+@keyframes germinate{from{opacity:.1;scale:.84}to{opacity:1;scale:1}}
+.switch:before{content:"";width:40px;height:1px;background:var(--gold)}
+#sizes button{color:var(--paper);padding-inline:8px;transition:background .3s}
+#sizes button[aria-pressed=true]{color:var(--ink);background:var(--gold)}
+.pair{padding:20px 0;border-bottom:1px solid #614b2c55;display:flow-root}
+.pair img{float:left;width:22%;margin:0 16px 16px 0}
+.pair p{margin:4px 0;line-height:1.45}
+#panel button:disabled{opacity:.45}
+#panel button[aria-pressed=true]{background:var(--ink);color:var(--paper);padding:8px}
+#gesture #spray{margin-right:22px;color:var(--gold)}
+.sound{justify-self:start;display:grid}
+#volume{height:30px;max-width:17vw}
+#sound[aria-pressed=true] svg{stroke:var(--cream);stroke-width:2.35}
+@media(max-width:760px){.profile{flex-direction:column}.profile>div{text-align:center}th,td{font-size:11px;padding:5px}#colecao{gap:20px}#colecao article button{letter-spacing:.1em}#colecao .portrait{max-height:39svh;width:min(87vw,39svh)}}
+
+#bottle{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;container-type:size}
+#bottle[hidden]{display:none}
+#bottle::before{content:'';position:absolute;inset:-10%;background:radial-gradient(ellipse 42% 40% at 50% 46%,#b99c5266,#7c6f3522 55%,transparent 75%)}
+#bottle .pack{position:relative;width:min(100cqw,63.6cqh);aspect-ratio:7/11;transform-origin:50% 84%}
+#bottle .pack::before{content:'';position:absolute;left:15%;right:15%;top:81.5%;height:5%;background:radial-gradient(closest-side,#000c,transparent);border-radius:50%}
+#bottle .pack>*{position:absolute;inset:0;width:100%;height:100%}
+#bottle canvas{pointer-events:none;overflow:visible}
+.flat #rotate,.flat label:has(#light){display:none}
+#colecao #gift{left:4%;right:auto}
+#wrap{position:absolute;z-index:2;bottom:0;inset-inline:0;display:flex;justify-content:space-evenly;background:#101d17ed}
+#colecao #wrap button{position:static;padding:0 4px;background:none;font-size:clamp(9px,1.1vw,12px);letter-spacing:.04em;min-height:44px}
+#colecao .portrait:has(#wrap:not([hidden])) canvas{height:calc(100% - 44px)}
+@media(max-width:500px){#colecao .portrait button{padding:0 7px;font-size:10px;letter-spacing:.05em}#inicio .tools{gap:0 8px}}
