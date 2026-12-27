@@ -22,6 +22,12 @@ try {
       hasTouch: width < 700,
     })
     const errors = []
+    console.log('viewport',width)
+    page.on('pageerror',e=>console.log(e.message,e.stack))
+    page.on('console',m=>console.log(m.type(),m.text().slice(0,500)))
+    page.on('response',r=>console.log(r.status(),r.url().slice(0,120)))
+    page.on('requestfailed',r=>console.log(r.url().slice(0,120),r.failure()))
+
     page.on('pageerror', (e) => errors.push(e.message))
     page.on('response', (r) => {
       if (r.status() >= 400) errors.push(r.url())
@@ -36,9 +42,10 @@ try {
       waitUntil: 'domcontentloaded',
     })
     assert(response.ok())
+    console.log(await page.evaluate(()=>[location.href,document.readyState,document.fonts.status,document.querySelector('footer nav').innerText,document.getElementById('hero')?.complete,document.querySelector('#loader').hidden]))
     await page.waitForSelector('#loader', { state: 'hidden' })
     for (const hash of ['inicio', 'desabrochar', 'revelacao', 'colecao']) {
-      await page.evaluate((hash) => {
+      console.log('hash',hash);await page.evaluate((hash) => {
         location.hash = hash
       }, hash)
       if (hash === 'desabrochar' || hash === 'revelacao') {
