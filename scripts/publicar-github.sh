@@ -5,7 +5,8 @@ cd "$(dirname "$0")/.."
 export GH_HOST=github.com
 repo=httpsdebs/AMILLI
 remote=https://github.com/$repo.git
-[[ "$(gh api user --jq .login)" == httpsdebs ]] || { echo 'A conta ativa no GitHub CLI precisa ser httpsdebs.' >&2; exit 1; }
+login=$(gh api user --jq .login)
+[[ "$login" == httpsdebs ]] || { echo 'A conta ativa no GitHub CLI precisa ser httpsdebs.' >&2; exit 1; }
 [[ "$(git branch --show-current)" == main && -z "$(git status --porcelain)" ]] || { echo 'A publicação requer a revisão salva na main e sem modificações pendentes.' >&2; exit 1; }
 if ! git remote get-url origin >/dev/null 2>&1; then git remote add origin "$remote"; fi
 [[ "$(git remote get-url --push --all origin)" == "$remote" ]] || exit 1
@@ -16,7 +17,7 @@ elif [[ "$result" != public ]]; then
   echo 'O repositório já existe e não é público. Visibilidade preservada.' >&2
   exit 1
 fi
-git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push --set-upstream origin main --follow-tags
+git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push --set-upstream origin main refs/tags/amilli-original
 if mode=$(gh api "repos/$repo/pages" --jq .build_type 2>&1); then
   if [[ "$mode" != workflow ]]; then gh api -X PUT "repos/$repo/pages" -f build_type=workflow --silent; fi
 elif [[ "$mode" == *"HTTP 404"* ]]; then
