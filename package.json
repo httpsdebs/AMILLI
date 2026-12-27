@@ -10,10 +10,12 @@
   "scripts": {
     "test": "node tests/check.mjs",
     "dev": "vite",
-    "build": "vite build --base=./",
+    "build": "vite build",
     "private": "node scripts/preview.mjs",
     "offline": "node scripts/preview.mjs --offline",
-    "verify": "node tests/profile.mjs && node tests/optics.mjs && node tests/assets.mjs && node tests/heritage.mjs && node tests/geometry.mjs"
+    "verify": "node tests/profile.mjs && node tests/optics.mjs && node tests/assets.mjs && node tests/heritage.mjs && node tests/geometry.mjs",
+    "pages:check": "node tests/pages.mjs",
+    "pages:live": "node tests/live.mjs"
   },
   "keywords": [],
   "author": "",

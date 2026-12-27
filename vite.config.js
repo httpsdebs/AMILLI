@@ -11,7 +11,7 @@ import { join, resolve } from 'node:path'
 import sharp from 'sharp'
 
 // Each build starts from the approved temporary set. Originals stay outside the web root.
-export default defineConfig(async () => {
+export default defineConfig(async ({ command } = {}) => {
   const root = resolve('node_modules/.cache/amilli/public')
   mkdirSync(root, { recursive: true })
   cpSync('public', root, { recursive: true })
@@ -90,6 +90,7 @@ export default defineConfig(async () => {
     }
   }
   return {
+    base: command === 'build' ? '/AMILLI/' : '/',
     publicDir: root,
     plugins: [
       {
