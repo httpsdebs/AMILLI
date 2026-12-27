@@ -1,0 +1,35 @@
+name: Integrar histórico original do AMILLI
+on:
+  push:
+    branches: [integracao-historico-amilli]
+permissions:
+  contents: write
+jobs:
+  integrate:
+    if: github.repository == 'httpsdebs/AMILLI'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Verificar os objetos e unir os históricos sem modificar arquivos
+        run: |
+          set -euo pipefail
+          base=255b444748cc9b86e7112fc014079baae1ea70d5
+          original=d32e42c0b8fbf34370939dc3a1cf4b02c4a9f72c
+          test "$(git rev-parse origin/main)" = "$base"
+          echo '7ab47e5d8a85fae19dee312cef70bd2adb0380e1cb96ad24477890fe61283595  historico.pack' | sha256sum -c -
+          git index-pack --stdin < historico.pack
+          git fsck --full --no-dangling "$original"
+          test "$(git rev-parse "$original^{tree}")" = "$(git rev-parse "$base^{tree}")"
+          git merge-base --is-ancestor 62f0aecafb6db2f8cfd48b2d30185cfb27b2848f "$original"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch --detach "$base"
+          git merge --allow-unrelated-histories --no-ff "$original" -m 'Integra os seis commits originais do AMILLI, mantendo a árvore verificada'
+          git diff --exit-code "$base" HEAD
+          git tag amilli-original 62f0aecafb6db2f8cfd48b2d30185cfb27b2848f
+          git push --atomic origin HEAD:refs/heads/main refs/tags/amilli-original
+          git bundle create "$RUNNER_TEMP/sync.bundle" HEAD "^$original"
+          echo "Histórico incremental público de main para sincronização local"
+          echo "AMILLI_SYNC=$(base64 -w0 "$RUNNER_TEMP/sync.bundle")"
