@@ -25,7 +25,7 @@ const go=async x=>p.evaluate(x=>typeof x==='number'?scrollTo(0,x*innerHeight):do
 for(const [i,x] of [1.38,1.86,2.5,3.15,3.6,4.6,5.8,3.6,0].entries()){
 await go(x);if(i===0)await p.waitForLoadState('networkidle')
 await snap('0'+(i+1),i===0?950:340)
-if(i===4&&width===320){await p.click('#cap');await p.click('#rotate');await snap('tampa');await p.click('#cap')}
+if(i===4&&width===320){await p.click('#cap');await snap('tampa');await p.click('#cap')}
 if(i===6&&width===320){await p.click('#spray');await snap('spray',220)}
 }
 for(const id of ['1712','velours','brume','bois','soleil']){

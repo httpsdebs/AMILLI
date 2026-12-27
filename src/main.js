@@ -1,9 +1,10 @@
+import {lens as embedded} from 'virtual:amilli'
 import {quality} from './quality'
 import {discovery,accord} from './discovery'
 import {names,ids,colors,notes,lines,layers,plants,quiz} from './data'
 import {story} from './story'
 const $=s=>document.querySelector(s), dialog=$('dialog'),panel=$('#panel')
-const image=id=>import.meta.env.BASE_URL+'images/'+id+(innerWidth<=700?'-m':'')+'.webp'
+const image=id=>{const key=id+(innerWidth<=700?'-m':'');return embedded[key]||import.meta.env.BASE_URL+'images/'+key+'.webp'}
 const read=(k,v)=>{try{return JSON.parse(localStorage.getItem('amilli.'+k))??v}catch{return v}}
 const save=(k,v)=>{try{localStorage.setItem('amilli.'+k,JSON.stringify(v));return true}catch{return false}}
 const state=quality(read('quality',read('low',false)?'low':'auto'),read('motion',matchMedia('(prefers-reduced-motion: reduce)').matches))
@@ -73,6 +74,23 @@ function product(i){
  document.title=names[i]+' · AMILLI — Parfums Botaniques'
  collection.style.setProperty('--tone',colors[i])
  portrait.innerHTML='<img alt="Frasco de '+names[i]+'" loading="lazy" src="'+image(ids[i])+'"><button id="view">Explorar 3D</button>'
+ portrait.insertAdjacentHTML('beforeend','<button id="gift">Abrir estojo</button><div id="wrap" hidden><button id="spin">Girar</button><button id="advance">Abrir tampa</button><button id="rewind">Restaurar</button><button id="exitGift">Sair</button></div>')
+ let step=0
+ function pose(n){
+  step=n;film.unpack(step)
+  $('#advance').textContent=['Abrir tampa','Retirar frasco','Ver rótulo','Guardar'][n]
+ }
+ $('#gift').onclick=()=>{
+ view=true;toggle();$('#view').hidden=$('#gift').hidden=true;$('#wrap').hidden=false
+ pose(0);$('#advance').focus({preventScroll:true})
+ }
+ $('#advance').onclick=()=>pose((step+1)%4)
+ $('#rewind').onclick=()=>pose(0)
+ $('#spin').onclick=()=>$('#rotate').click()
+ $('#exitGift').onclick=()=>{
+ $('#wrap').hidden=true;$('#view').hidden=$('#gift').hidden=false
+ view=false;toggle();$('#gift').focus({preventScroll:true})
+ }
  if(!state.reduced&&prev!==i)portrait.animate([{transform:'translateX('+Math.sign(i-prev)*8+'%) ',opacity:.3},{transform:'none',opacity:1}],{duration:600})
  $('#colecao article').innerHTML='<small>Coleção · '+families[i]+' · Eau de Parfum</small><h2>'+names[i]+'</h2><p>'+lines[i]+'</p><div>'+notes[i]+'</div><div class="switch"><button aria-label="Anterior">←</button>0'+(1+i)+' / 05<button aria-label="Próxima">→</button></div><div id="sizes" aria-label="Volume"></div><button id="add">Adicionar à sacola</button><button id="fav"></button><button id="compare">Comparar</button><button id="share">Copiar link</button>'
  $('.switch button').onclick=()=>move(-1);$('.switch button:last-child').onclick=()=>move(1)
