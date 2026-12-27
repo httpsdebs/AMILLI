@@ -13,7 +13,7 @@
     "build": "vite build",
     "private": "node scripts/preview.mjs",
     "offline": "node scripts/preview.mjs --offline",
-    "verify": "node tests/profile.mjs && node tests/optics.mjs && node tests/assets.mjs && node tests/heritage.mjs && node tests/geometry.mjs",
+    "verify": "node tests/profile.mjs && node tests/optics.mjs && node tests/assets.mjs && node tests/heritage.mjs && node tests/geometry.mjs && node tests/flacons.mjs",
     "pages:check": "node tests/pages.mjs",
     "pages:live": "node tests/live.mjs"
   },

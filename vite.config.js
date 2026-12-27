@@ -19,6 +19,7 @@ export default defineConfig(async ({ command } = {}) => {
   const preview = resolve('docs/heritage/preview')
   if (existsSync(preview))
     cpSync(preview, join(root, 'images'), { recursive: true })
+  if (existsSync('docs/flacons')) cpSync('docs/flacons',join(root,'images'),{recursive:true})
   const masters = resolve('masters/profissionais')
   const assets = [
     '1712',

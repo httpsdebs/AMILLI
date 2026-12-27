@@ -2,13 +2,73 @@ import { fabrics } from 'virtual:amilli'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 
-export function coffret(parent, label, gold, refresh) {
+import { names, colors, lines } from './data'
+// Vertical spans of the actual triangles, including the stopper and bevels.
+// Sample along each edge so long planar faces also contribute to the recess.
+function tray(root, width) {
+  const n = 152,
+    low = -1.39,
+    step = 3.34 / n
+  const spans = Array.from({ length: n + 1 }, () => [Infinity, -Infinity])
+  const point = new T.Vector3()
+  root.updateWorldMatrix(true, true)
+  const inverse = root.matrixWorld.clone().invert()
+  root.traverse((o) => {
+    if (!o.isMesh) return
+    const mat = inverse.clone().multiply(o.matrixWorld),
+      g = o.geometry
+    const vertices = g.attributes.position
+    const pts = Array.from({ length: vertices.count }, (_, k) =>
+      point.fromBufferAttribute(vertices, k).applyMatrix4(mat).clone(),
+    )
+    const index = (k) => pts[g.index ? g.index.getX(k) : k]
+    for (let k = 0; k < (g.index?.count || pts.length); k++) {
+      const a = index(k),
+        b = index(k % 3 === 2 ? k - 2 : k + 1)
+      const count = Math.max(1, Math.ceil(Math.abs(a.y - b.y) / step))
+      for (let j = 0; j <= count; j++) {
+        point.lerpVectors(a, b, j / count)
+        const r = Math.round((point.y - low) / step)
+        for (let l = r - 2; l <= r + 2; l++)
+          if (spans[l]) {
+            spans[l][0] = Math.min(point.x - 0.048, spans[l][0])
+            spans[l][1] = Math.max(point.x + 0.048, spans[l][1])
+          }
+      }
+    }
+  })
+  const border = width / 2 - 0.126
+  const outside = new T.Shape(
+    [
+      [-border, -1.5],
+      [-border, 1.911],
+      [border, 1.911],
+      [border, -1.5],
+    ].map((p) => new T.Vector2(...p)),
+  )
+  const pairs = spans.flatMap(([x, X], j) =>
+    x <= X
+      ? [[new T.Vector2(x, low + step * j), new T.Vector2(X, low + step * j)]]
+      : [],
+  )
+  outside.holes.push(
+    new T.Path([
+      ...pairs.map((p) => p[1]),
+      ...pairs.reverse().map((p) => p[0]),
+    ]),
+  )
+  return new T.ExtrudeGeometry(outside, { depth: 0.77, bevelEnabled: false })
+}
+export function coffret(parent, i, gold, refresh, root) {
+  const width = [2.5, 2.82, 2.57, 3.14, 3.04][i],
+    w = width / 2
+  const color = i ? colors[i] : '#123426'
   const shell = new T.Group(),
     door = new T.Group()
   parent.add(shell)
   shell.add(door)
-  door.position.set(-1.22, 0.2, 1.19)
-  const board = new T.MeshStandardMaterial({ color: 0x123426, roughness: 0.84 })
+  door.position.set(0.03 - w, 0.2, 1.19)
+  const board = new T.MeshStandardMaterial({ color: color, roughness: 0.84 })
   const velvet = new T.MeshStandardMaterial({
     color: 0x11251c,
     roughness: 0.67,
@@ -17,7 +77,7 @@ export function coffret(parent, label, gold, refresh) {
   foil.width = 768
   foil.height = 576
   const ink = foil.getContext('2d')
-  ink.fillStyle = '#132e22'
+  ink.fillStyle = color
   ink.fillRect(0, 0, 768, 576)
   ink.fillStyle = '#e3bf77'
   ink.textAlign = 'center'
@@ -26,7 +86,9 @@ export function coffret(parent, label, gold, refresh) {
   ink.font = '142px serif'
   ink.fillText('M', 427, 299)
   ink.font = '53px serif'
-  ink.fillText('A M I L L I', 384, 431)
+  ink.fillText('A M I L L I', 384, 410)
+  ink.font = '39px serif'
+  ink.fillText(names[i].toUpperCase(), 384, 487)
   const stamp = new T.CanvasTexture(foil)
   stamp.colorSpace = T.SRGBColorSpace
   const paper = new T.MeshStandardMaterial({
@@ -59,41 +121,26 @@ export function coffret(parent, label, gold, refresh) {
     m.position.set(x, y, z)
     return m
   }
-  slab(shell, board, 0, 0.2, -1.14, 2.5, 3.68, 0.13)
+  slab(shell, board, 0, 0.2, -1.14, width, 3.68, 0.13)
+  slab(shell, velvet, 0, 0.2, -0.844, width - 0.24, 3.41, 0.46)
+  const pad = new T.Mesh(tray(root, width), velvet)
+  pad.position.z = -0.61
+  pad.name = 'Berço ' + names[i]
+  shell.add(pad)
   for (const sign of [-1, 1]) {
-    slab(shell, board, sign * 1.19, 0.2, 0, 0.12, 3.68, 2.28)
-    slab(shell, board, 0, 0.2 + sign * 1.78, 0, 2.3, 0.12, 2.28)
-    slab(shell, velvet, sign * 1.065, 0.2, -0.22, 0.12, 3.28, 1.58)
-    slab(shell, velvet, sign * 0.79, 1.54, -0.35, 0.46, 0.72, 1.35)
-    slab(shell, gold, sign * 1.19, 0.2, 1.145, 0.024, 3.54, 0.014)
-  }
-  slab(shell, velvet, 0, -1.414, 0, 2.24, 0.18, 2.14)
-  slab(door, board, 1.22, 0, 0, 2.5, 3.68, 0.11)
-  slab(door, gold, 1.22, 0, 0.059, 1.78, 1.35, 0.012)
-  slab(door, paper, 1.22, 0, 0.072, 1.74, 1.31, 0.02)
-  const inserts = []
-  for (const sign of [-1, 1]) {
-    inserts.push(slab(shell, velvet, sign * 0.79, 1.33, 0.37, 0.45, 0.76, 0.55))
-    const bolster = slab(
-      shell,
-      velvet,
-      sign * 0.93,
-      -1.21,
-      -0.05,
-      0.22,
-      0.4,
-      1.28,
-    )
-    bolster.rotation.z = sign * 0.59
-    inserts.push(bolster)
+    slab(shell, board, sign * (w - 0.06), 0.2, 0, 0.12, 3.68, 2.28)
+    slab(shell, board, 0, 0.2 + sign * 1.78, 0, width - 0.22, 0.12, 2.28)
+    slab(shell, gold, sign * (w - 0.06), 0.2, 1.145, 0.024, 3.54, 0.014)
     const hinge = new T.Mesh(
       new T.CylinderGeometry(0.042, 0.042, 0.32, 24),
       gold,
     )
-    hinge.position.set(-1.22, sign * 1.17 + 0.2, 1.19)
+    hinge.position.set(0.03 - w, sign * 1.17 + 0.2, 1.19)
     shell.add(hinge)
   }
-  inserts.push(slab(shell, velvet, 0, 0.2, -0.843, 2.12, 3.3, 0.59))
+  slab(door, board, w - 0.03, 0, 0, width, 3.68, 0.11)
+  slab(door, gold, w - 0.03, 0, 0.059, 1.78, 1.35, 0.012)
+  slab(door, paper, w - 0.03, 0, 0.072, 1.74, 1.31, 0.02)
   const card = document.createElement('canvas')
   card.width = 600
   card.height = 400
@@ -105,29 +152,32 @@ export function coffret(parent, label, gold, refresh) {
   c.font = '44px serif'
   c.fillText('A M I L L I', 300, 133)
   c.font = 'italic 29px serif'
-  c.fillText('A memória de um jardim', 300, 225)
-  c.fillText('antes de amanhecer.', 300, 266)
+  const text = lines[i],
+    cut = text.indexOf(' ', Math.floor(text.length * 0.39))
+  c.fillText(i ? text.slice(0, cut) : 'A memória de um jardim', 300, 225, 530)
+  c.fillText(i ? text.slice(cut + 1) : 'antes de amanhecer.', 300, 266, 530)
   const map = new T.CanvasTexture(card)
   map.colorSpace = T.SRGBColorSpace
   slab(
     door,
     new T.MeshStandardMaterial({ map }),
-    1.22,
+    w - 0.03,
     0.2,
     -0.083,
     1.95,
     1.3,
     0.042,
   )
-  slab(door, board, 1.22, -0.84, -0.106, 2.25, 1.04, 0.06)
-  slab(door, gold, 1.22, -0.32, -0.108, 2.25, 0.025, 0.065)
+  slab(door, board, w - 0.03, -0.84, -0.106, width - 0.25, 1.04, 0.06)
+  slab(door, gold, w - 0.03, -0.32, -0.108, width - 0.25, 0.025, 0.065)
   return {
+    width,
     grain,
-    pose(step, heritage = false) {
+    pose(step) {
       velvet.color
-        .set(0x183326)
+        .set(color)
         .multiplyScalar(0.32 + 0.68 * Math.max(0, Math.min(1, step)))
-      for (const m of inserts) m.visible = heritage
+
       shell.visible = step >= 0
       if (!shell.visible) {
         shell.position.x = 0

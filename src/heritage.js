@@ -115,7 +115,7 @@ export function heritage(parent, refresh) {
   const crystal = glass.clone()
   crystal.thickness = 0.055
   crystal.roughness = 0.035
-  crystal.envMapIntensity = 1.8
+  crystal.envMapIntensity = 1.48
   crystal.clearcoat = 0.54
   crystal.clearcoatRoughness = 0.07
   relief(root, crystal)
@@ -298,10 +298,10 @@ export function heritage(parent, refresh) {
     ctx.textAlign = 'center'
     ctx.fillStyle = '#162918'
     for (const [str, y, sz] of [
-      ['A M I L L I', 306, 176],
-      ['Nº 1712', 510, 156],
-      ['E A U   D E   P A R F U M', 688, 64],
-      ['100 ml', 848, 86],
+      ['A M I L L I', 308, 176],
+      ['Nº 1712', 508, 156],
+      ['E A U   D E   P A R F U M', 690, 64],
+      ['100 ml',848,84],
     ]) {
       ctx.font = '600 ' + sz + 'px "Cormorant Garamond",serif'
       ctx.fillText(str, 512, y, 872)

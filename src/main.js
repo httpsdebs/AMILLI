@@ -4,7 +4,7 @@ import {discovery,accord} from './discovery'
 import {names,ids,colors,notes,lines,layers,plants,quiz} from './data'
 import {story} from './story'
 const $=s=>document.querySelector(s), dialog=$('dialog'),panel=$('#panel')
-const image=id=>{const key=id+(innerWidth<=700?'-m':'');return embedded[key]||import.meta.env.BASE_URL+'images/'+key+'.webp'}
+const image=id=>{const key=(id==='1712'?'retrato':id)+(innerWidth<=700&&!/^(closed|case)-/.test(id)?'-m':'');return embedded[key]||import.meta.env.BASE_URL+'images/'+key+'.webp'}
 const read=(k,v)=>{try{return JSON.parse(localStorage.getItem('amilli.'+k))??v}catch{return v}}
 const save=(k,v)=>{try{localStorage.setItem('amilli.'+k,JSON.stringify(v));return true}catch{return false}}
 const state=quality(read('quality',read('low',false)?'low':'auto'),read('motion',matchMedia('(prefers-reduced-motion: reduce)').matches))
@@ -73,11 +73,42 @@ function product(i){
  const prev=current,focus=document.activeElement?.getAttribute('aria-label');current=i
  document.title=names[i]+' · AMILLI — Parfums Botaniques'
  collection.style.setProperty('--tone',colors[i])
+ collection.classList.add('heritage')
+ collection.style.backgroundColor=i?colors[i]:''
+ portrait.classList.remove('stills')
+ portrait.removeAttribute('data-pose')
  portrait.innerHTML='<img alt="Frasco de '+names[i]+'" loading="lazy" src="'+image(ids[i])+'"><button id="view">Explorar 3D</button>'
- portrait.insertAdjacentHTML('beforeend','<button id="gift">Abrir estojo</button><div id="wrap" hidden><button id="spin">Girar</button><button id="advance">Abrir tampa</button><button id="rewind">Restaurar</button><button id="exitGift">Sair</button></div>')
- let step=0
+ portrait.insertAdjacentHTML('beforeend','<button id="gift">Abrir estojo</button><div id="wrap" hidden><button id="spin">Girar</button><button id="lift" hidden>Retirar tampa</button><button id="puff" hidden>Borrifar</button><button id="advance">Abrir tampa</button><button id="rewind">Restaurar</button><button id="exitGift">Sair</button></div>')
+ let step=0,uncapped=false
+ function display(){
+  const flat=film.flat()
+  const inBox=!$('#wrap').hidden
+  const shot=portrait.querySelector('img')
+  portrait.classList.toggle('stills',flat&&inBox)
+  $('#view').hidden=flat||inBox
+  $('#gift').hidden=inBox
+  $('#spin').hidden=flat
+  $('#lift').hidden=flat||step!==2
+  $('#puff').hidden=flat||step!==2||!uncapped
+  if(flat){
+   const src=image((!inBox||step>1?'':step?'case-':'closed-')+ids[i])
+   if(shot.getAttribute('src')!==src)shot.src=src
+   shot.alt=(!inBox?'Frasco de ':['Estojo fechado de ','Estojo aberto de ','Frasco de ','Rótulo de '][step])+names[i]
+   shot.hidden=false
+   portrait.dataset.pose=inBox?step:-1
+  }
+ }
+ portrait.onfallback=display
+ $('#lift').onclick=()=>{
+  uncapped=!uncapped
+  film.lift(uncapped)
+  $('#lift').textContent=uncapped?'Recolocar':'Retirar tampa'
+  display()
+ }
+ $('#puff').onclick=()=>film.scent()
+
  function pose(n){
-  step=n;film.unpack(step)
+  step=n;uncapped=false;$('#lift').textContent='Retirar tampa';film.unpack(step);display()
   $('#advance').textContent=['Abrir tampa','Retirar frasco','Ver rótulo','Guardar'][n]
  }
  $('#gift').onclick=()=>{
@@ -104,7 +135,7 @@ function product(i){
  $('#add').onclick=()=>{const key=i*3+volume;bag[key]=Math.min(999,bag[key]+1);save('volumes',bag);count();list(false)}
  $('#share').onclick=async e=>{const link=location.href.split('#')[0]+'#'+ids[i];try{await navigator.clipboard.writeText(link);e.target.textContent='Link copiado'}catch{show('<p>Link da fragrância</p><input readonly aria-label="Link">');$('dialog input').value=link;$('dialog input').select()}}
  $('#view').onclick=()=>{view=!view;toggle()}
- function toggle(){film.gallery(view?portrait:null,i,names[i]);$('#view').textContent=view?'Ver fotografia':'Explorar 3D'}
+ function toggle(){film.gallery(view?portrait:null,i,names[i]);display();$('#view').textContent=view?'Ver fotografia':'Explorar 3D'}
  toggle()
 }
 let x
@@ -159,3 +190,6 @@ $('#sound').onclick=()=>{
  playing=!playing;audioState()
 }
 route()
+matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',e=>{
+ if(read('motion',null)===null){state.reduced=e.matches;film.refresh()}
+})

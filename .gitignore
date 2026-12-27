@@ -38,3 +38,5 @@ secrets/
 *.zip
 *.tgz
 *.bundle
+
+dist-offline/

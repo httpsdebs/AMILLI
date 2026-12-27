@@ -4,19 +4,20 @@ import { spawn } from 'node:child_process'
 import { createServer } from 'node:http'
 import { resolve, extname, sep } from 'node:path'
 const root = resolve(
-  process.argv.includes('--offline') ? 'dist' : 'dist-private',
+  process.argv.includes('--offline') ? 'dist-offline' : 'dist-private',
 )
 if (process.argv.includes('--offline')) {
   process.env.AMILLI_FILE = '1'
   await build({
     base: './',
     build: {
+      outDir: 'dist-offline',
       assetsInlineLimit: 200000,
       rollupOptions: { output: { inlineDynamicImports: true } },
     },
   })
-  const html = read('dist/index.html', 'utf8')
-  const js = 'dist/' + html.match(/<script[^>]+src="([^"]+)"/)[1]
+  const html = read('dist-offline/index.html', 'utf8')
+  const js = 'dist-offline/' + html.match(/<script[^>]+src="([^"]+)"/)[1]
   write(js, read(js, 'utf8').replaceAll('import.meta.url', 'document.baseURI'))
   let offline = html
     .replace(/<script type="module" crossorigin/g, '<script defer')
@@ -28,11 +29,11 @@ if (process.argv.includes('--offline')) {
     ';base64,' +
     read(file).toString('base64')
   const css = read(
-    'dist/' + html.match(/<link rel="stylesheet"[^>]+href="([^"]+)"/)[1],
+    'dist-offline/' + html.match(/<link rel="stylesheet"[^>]+href="([^"]+)"/)[1],
     'utf8',
   ).replace(
     /url\(\.\.\/([^)]+)\)/g,
-    (_, file) => 'url(' + asset('dist/' + file) + ')',
+    (_, file) => 'url(' + asset('dist-offline/' + file) + ')',
   )
   const code = read(js, 'utf8').replace(/<\/script/gi, '<\\/script')
   offline = offline
@@ -40,7 +41,7 @@ if (process.argv.includes('--offline')) {
     .replace(/<script defer[^>]*><\/script>/, '')
     .replace(
       /"\.\/([^"]+\.(?:svg|webp))"/g,
-      (_, file) => '"' + asset('dist/' + file) + '"',
+      (_, file) => '"' + asset('dist-offline/' + file) + '"',
     )
     .replace(
       '</body>',
@@ -51,7 +52,7 @@ if (process.argv.includes('--offline')) {
     !offline.includes('<script type="module">')
   )
     throw Error('HTML incompleto')
-  write('dist/local.html', offline)
+  write('dist-offline/local.html', offline)
   console.log('file://' + root + '/local.html')
   process.exit(0)
 }

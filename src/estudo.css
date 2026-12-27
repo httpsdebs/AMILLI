@@ -1,0 +1,146 @@
+/* A memória de uma casa · ensaio 01 */
+/* The photo, its shade and the 3D garden occupy separate planes. */
+#hero {z-index:1}
+.garden::before {
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at 62% 30%,#68634a70,#172319cc 88%),url(/images/fundo.webp) center/cover no-repeat;
+  opacity:var(--garden,0)
+}
+#inicio .frame::before {mask-image:none}
+#inicio .frame::after {z-index:1}
+#inicio #hero.moving {
+  mask-image:linear-gradient(90deg,transparent,#000 var(--edgeFade),#000 calc(100% - var(--edgeFade)),transparent),
+    linear-gradient(transparent,#000 var(--edgeFade),#000 calc(100% - var(--edgeFade)),transparent);
+  mask-composite:intersect
+}
+#intro,.rail {z-index:2}
+#intro {left:7.6%;width:34%;top:46%}
+#intro .signature {font-size:clamp(11px,1vw,21px);margin-top:1.6vw}
+#intro .ornament {margin-block:2vw 1.4vw}
+#intro p {font-size:clamp(21px,2.15vw,42px)}
+header {height:clamp(70px,10svh,112px)}
+.rail {padding-bottom:max(2.4svh,env(safe-area-inset-bottom))}
+#bloom {background:none;z-index:2}
+#bloom:before {content:none}
+#bloom small {padding:12px 25px 12px 12px;background:linear-gradient(90deg,#071108cc,transparent);color:#f8e9cb}
+#stage.flower.poster {background-image:url(/images/flor.webp)}
+#stage.flower.poster {filter:saturate(.7) brightness(.89)}
+#colecao.heritage {background:#0d1a11}
+.heritage #sizes button {font:400 22px 'Cormorant Garamond';text-transform:none;letter-spacing:.02em;border-color:transparent}
+.heritage #sizes button[aria-pressed=true] {background:none;color:var(--gold);border-bottom:2px solid}
+.heritage #add {display:flex;border:1px solid var(--gold);padding:0 2.5em;min-height:52px}
+.heritage #add:hover {background:var(--gold);color:var(--ink)}
+.heritage article p {font-style:italic}
+#colecao.heritage .portrait {width:min(45vw,76svh)}
+#colecao.heritage .portrait button {bottom:2%;background:#09160fef}
+#colecao.heritage .portrait:has(#wrap:not([hidden])) #wrap button {background:none}
+#teste.essay {background:#0d1a11;padding: max(90px,11svh) 3.4vw 4svh}
+.essay article>small:first-child {letter-spacing:.34em;color:#f3e7cd}
+.essay article>small:first-child::after {
+  content:"";display:block;width:94px;height:8px;margin:1.8svh auto 0;
+  background:linear-gradient(var(--gold),var(--gold)) left center/38% 1px no-repeat,
+    linear-gradient(var(--gold),var(--gold)) right center/38% 1px no-repeat,
+    linear-gradient(var(--gold),var(--gold)) center/6px 6px no-repeat;
+}
+#teste.essay h2 {margin:1.7svh auto 0;font-size:clamp(38px,4.45vw,86px);text-wrap:balance}
+.essay .choices {gap:1.3vw;margin:5svh auto 2.4svh;max-width:min(100%,166svh)}
+.essay .choices button {
+  min-width:0;justify-content:start;font:400 clamp(17px,1.72vw,31px)/1.06 'Cormorant Garamond',serif;
+  letter-spacing:0;text-transform:none;gap:1.6svh
+}
+.essay .choices img {height:min(29vw,47svh);aspect-ratio:auto;object-fit:cover}
+.essay article>small:last-of-type {display:block;font-size:13px;letter-spacing:.28em;margin:0;min-height:24px}
+.essay article>button {margin:0 12px;font-size:10px}
+.essay h2:focus {outline:none}
+.essay .choices button:focus-visible {outline:2px solid var(--gold);outline-offset:5px}
+@media (max-aspect-ratio:1/1) {
+  #intro {left:0;width:100%;top:69%}
+  #intro h1 {width:min(68%,40svh)}
+  #intro .signature {font-size:clamp(10px,2.5vw,15px);margin-top:3.4vw}
+  #intro .ornament {margin-block:2.4svh 1.3svh}
+  #intro p {font-size:clamp(18px,5.65vw,32px)}
+  .rail {bottom:1.5svh;padding-bottom:env(safe-area-inset-bottom)}
+
+  #colecao.heritage {padding: max(70px,10svh) 5vw 6svh;gap:2.8svh}
+  #colecao.heritage .portrait {width:min(100vw,56svh);max-height:none;flex:none}
+  #colecao.heritage article {display:flex;flex-wrap:wrap;justify-content:center;align-items:center;text-align:center}
+  .heritage article>* {width:100%}
+  .heritage article>button:not(#add) {width:auto}
+  .heritage article>small {font-size:clamp(9px,2.6vw,12px);letter-spacing:.14em}
+  .heritage article p {margin:0 auto 1svh;font-size:clamp(19px,5.4vw,28px);text-wrap:balance}
+  .heritage #sizes {order:1}
+  .heritage #add {order:2;width:96%;margin:8px auto}
+  .heritage article p+div {order:3;margin:1.8svh auto 0;text-wrap:balance}
+  .heritage .switch {order:4;justify-content:center}
+  .heritage .switch:before {display:none}
+  .heritage article>button:not(#add) {order:5}
+  #teste.essay {padding:max(76px,10.8svh) 5vw 2svh}
+  .essay article>small:first-child {margin:0;font-size:clamp(9px,2.36vw,13px);letter-spacing:.25em}
+  .essay article>small:first-child::after {display:none}
+  #teste.essay h2 {font-size:clamp(26px,7.1vw,52px);font-style:italic;margin:2.4svh auto 0}
+  .essay .choices {margin:3svh 0;gap:0;border-top:1px solid #d9bd8845}
+  .essay .choices button {
+    gap:4.3vw;text-align:left;width:100%;padding:4px 0;border-bottom:1px solid #d9bd8845;
+    font-size:clamp(17px,4.8vw,31px)
+  }
+  .essay .choices img {width:59%;height:clamp(54px,10.65svh,150px);flex:none}
+  .essay .choices span {text-wrap:balance}
+  .essay .choices button:hover img {transform:none}
+  .essay .choices button:hover {background:#f8dc9910}
+  .essay .choices button:focus-visible {outline-offset:0}
+  .essay .choices button:nth-child(1) img {object-position:50% 54%}
+  .essay .choices button:nth-child(2) img {object-position:50% 62%}
+  .essay .choices button:nth-child(3) img {object-position:50% 66%}
+  .essay .choices button:nth-child(4) img {object-position:50% 57%}
+  .essay .choices:has(+small+#prev) button img {object-position:50% 35%}
+  .essay .choices:has(+small+#prev) button:nth-child(2) img {object-position:50% 74%}
+  .essay .choices:has(+small+#prev) button:nth-child(5) img {object-position:50% 40%}
+}
+@media (max-height:700px) and (orientation:portrait) {
+  #intro {top:66%}
+  #intro .ornament {margin-block:1.8svh .8svh}
+  .essay .choices {margin:2svh auto}
+  .essay .choices img {height:max(49px,9.7svh)}
+}
+@media (max-height:550px) and (orientation:landscape) {
+  header {height:55px}
+  #intro .ornament {margin:1svh auto}
+  #intro p {font-size:18px}
+  .rail {padding:0 var(--edge)}
+}
+header {background:linear-gradient(#050c06a8,transparent)}
+@media(min-aspect-ratio:1001/1000){#intro {top:44%}}
+@media(max-aspect-ratio:1/1){
+  #inicio #hero.moving {
+    mask-image:linear-gradient(transparent,#000 10%,#000 68%,transparent),
+      linear-gradient(90deg,transparent,#000 var(--edgeFade),#000 calc(100% - var(--edgeFade)),transparent)
+  }
+  /* A full-width garden fills portrait screens. Fit the complete open lily above it. */
+  #stage.flower.poster {background-image:url(/images/fundo.webp)}
+  #stage.flower.poster::before {
+    content:"";position:absolute;inset:0;
+    background:url(/images/flor.webp) 60% 45% / min(165vw,150svh) auto no-repeat;
+    --photo-height:min(110vw,100svh);
+    --top:calc((100% - var(--photo-height)) * .45);
+    --base:calc(var(--top) + var(--photo-height));
+    mask-image:linear-gradient(transparent var(--top),#000 calc(var(--top) + var(--photo-height) * .09),#000 calc(var(--base) - var(--photo-height) * .21),transparent var(--base))
+  }
+}
+@media(max-width:360px) and (orientation:portrait){
+  #colecao.heritage {gap:14px}
+  .heritage #add {margin-block:3px}
+  .heritage #sizes button {margin-block:0}
+}
+/* As fotografias do ensaio de abertura do teste permanecem independentes. */
+#teste:not(.essay) .choices img{aspect-ratio:1;object-fit:contain}
+.profile .match{display:flex;justify-content:flex-start;margin-top:18px;text-align:left}
+.match img{width:76px;height:76px;object-fit:contain}
+#colecao .portrait.stills{overflow:hidden}
+#colecao .portrait.stills img{height:calc(100% - 44px);object-fit:contain;transition:transform .75s var(--curve)}
+#colecao .portrait.stills[data-pose="3"] img{transform:scale(1.92);transform-origin:50% 57%}
+#wrap{flex-wrap:wrap}
+#colecao #wrap button{letter-spacing:.025em}
+@media(max-width:540px){
+ #colecao #wrap:has(#puff:not([hidden])) button{font-size:9px;padding:0 2px}
+ .profile .match{justify-content:center}
+}

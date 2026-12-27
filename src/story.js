@@ -1,3 +1,4 @@
+import { retorno } from './retorno'
 import { lens as photos } from 'virtual:amilli'
 import { focus } from './optics'
 import { waterLens } from './lens'
@@ -14,6 +15,9 @@ export function story(state, image, layers) {
     dew = $('#dew'),
     lens = $('#dew div')
   const pack = bottle(stage)
+  const petal = retorno($('#retorno'))
+  const resizeEnd = new ResizeObserver(schedule)
+  for(const el of [document.body,$('#retorno'),$('footer')]) resizeEnd.observe(el)
   let galleryAngle = 0,
     opened = 0,
     last = 0,
@@ -21,7 +25,9 @@ export function story(state, image, layers) {
     destination = -1,
     from = -1,
     since = 0
+  let lid=0,lidTarget=0,lastLid=0
   function unpack(step) {
+    lid=lidTarget=0
     from = unbox < 0 ? 0 : unbox
     destination = step
     since = performance.now()
@@ -52,8 +58,7 @@ export function story(state, image, layers) {
   }
   function fallback() {
     failed = true
-    $('#gift')?.setAttribute('hidden', '')
-    $('#wrap')?.setAttribute('hidden', '')
+    $('.portrait').onfallback?.()
     canvas.hidden = true
     $('#view')?.setAttribute('hidden', '')
     $('.portrait img').hidden = false
@@ -68,8 +73,8 @@ export function story(state, image, layers) {
     canvas.hidden = false
     if (unbox >= 0) $('#exitGift').click()
     $('#view').hidden = false
-    $('#gift').hidden = false
-    stage.style.background = ''
+    $('.portrait').onfallback?.()
+    stage.classList.remove('poster')
     schedule()
   })
   function load() {
@@ -126,7 +131,7 @@ export function story(state, image, layers) {
   const refract = waterLens(
     lens,
     photos.orvalho || import.meta.env.BASE_URL + 'images/orvalho.webp',
-    photos['1712'] || image('1712'),
+    image('1712'),
     schedule,
   )
 
@@ -137,6 +142,7 @@ export function story(state, image, layers) {
       raw = scrollY / h,
       still = state.reduced,
       small = matchMedia('(max-aspect-ratio:1/1)').matches
+    petal(still)
     const p = still
       ? [0, 1.85, 2.4, 3.56, 4.66, 5.8][
           Math.min(5, Math.floor(raw * 0.866 + 0.35))
@@ -167,9 +173,15 @@ export function story(state, image, layers) {
       }
       if (model && !failed) {
         $('.portrait img').hidden = true
+        const now=performance.now()
+        lid=still?lidTarget:lid+(lidTarget-lid)*(1-Math.exp(-Math.min(70,now-lastLid)*.01))
+        lastLid=now
+        if(Math.abs(lidTarget-lid)>.001)schedule()
+        else lid=lidTarget
         if (
           model.draw({
-            angle: galleryAngle,
+            open:lid,
+            angle:galleryAngle+.52*lid,
             tilt,
             unbox,
             low: state.low,
@@ -181,17 +193,9 @@ export function story(state, image, layers) {
       }
       return
     }
-    const end = $('#retorno').getBoundingClientRect()
-    $('#retorno i').style.transform = still
-      ? 'none'
-      : 'translateY(' +
-        mix(1 - end.top / innerHeight) * 42 +
-        'vh) rotate(' +
-        mix(1 - end.top / innerHeight) * 165 +
-        'deg)'
     if (raw > (still ? 6 : 7)) return
-    const intro = 1 - mix((p - 0.1) * 1.55),
-      bloom = mix((p - 0.8) / 1.08),
+    const intro = 1 - mix((p - 0.08) * 2.22),
+      bloom = mix((p - 0.91) / 0.97),
       toMacro = mix((p - 1.87) / 0.34)
     const { fall, iris, x, y, slide } = focus(p),
       show = mix((p - 3.23) / 0.29)
@@ -201,13 +205,32 @@ export function story(state, image, layers) {
     const rectStage = small
       ? [0, 0.06 + 0.265 * (1 - settle), 1, 0.43]
       : [0.42, 0, 0.58, 1]
-    hero.style.transform = 'scale(' + (1 + 0.22 * mix(p)) + ')'
-    hero.style.filter =
-      p < 1 ? 'blur(' + mix((p - 0.38) / 0.52) * 6 + 'px)' : 'none'
-    visible(hero, 1 - mix((p - 0.49) / 0.44))
+    // Measured on the approved 1536 × 1024 WebP. Keep the axis from the
+    // calyx at (1230,695) to the upper lip at (823,151) through the handoff.
+    const w = frame.clientWidth
+    const travelBud = mix((p - .14) / .52)
+    const scale = Math.max(w / 1536, hero.clientHeight / 1024)
+    const baseX = (w - 1536 * scale) * (small ? .88 : .63) + 1230 * scale
+    const baseY = hero.offsetTop + (hero.clientHeight - 1024 * scale) * (small ? 0 : .12) + 695 * scale
+    const span = Math.min(.53 * h, .63 * w)
+    const anchorX = w * .5 + span * .38
+    const anchorY = h * .47 + span * .5
+    const shift = 1 + travelBud * (span / (544 * scale) - 1)
+    hero.style.transformOrigin = baseX + 'px ' + (baseY - hero.offsetTop) + 'px'
+    hero.style.transform = `translate(${(anchorX-baseX)*travelBud}px,${(anchorY-baseY)*travelBud}px) scale(${shift})`
+    const usePoster = !model || failed
+    const dissolve = usePoster ? mix((p - .69) / .24) : mix((p - .63) / .3)
+    const budOpacity = 1 - dissolve
+    hero.classList.toggle('moving', travelBud > 0)
+    hero.style.setProperty('--edgeFade',travelBud * (small ? 10 : 15) + '%')
+    hero.style.filter = usePoster && dissolve > 0 && dissolve < 1
+      ? 'blur(' + Math.sin(Math.PI * dissolve) * 10 + 'px)' : 'none'
+    frame.style.setProperty('--garden', travelBud * (1-toMacro))
+    frame.style.setProperty('--bud-opacity', String(budOpacity))
+    visible(hero, budOpacity)
     visible($('#intro'), intro)
     visible(rail, intro)
-    visible($('#bloom'), mix((p - 0.5) / 0.39) * (1 - toMacro))
+    visible($('#bloom'), mix((p - 0.44) / 0.42) * (1 - toMacro))
     visible(dew, toMacro * (1 - mix((p - 3.12) / 0.31)))
     lens.style.left = cx + '%'
     lens.style.top = cy + '%'
@@ -219,7 +242,7 @@ export function story(state, image, layers) {
       ')'
     if (toMacro > 0 && iris < 1) refract(cx, cy, frame.clientWidth, h, fall)
     let flower = p < 2.23
-    const opacity = flower ? mix((p - 0.64) / 0.27) : mix((p - 2.98) / 0.22)
+    const opacity = flower ? (usePoster ? mix((p - .69) / .16) : mix((p - .54) / .09)) : mix((p - 2.98) / 0.22)
     visible(stage, opacity)
     if (flower && toMacro > 0)
       stage.style.clipPath =
@@ -240,11 +263,11 @@ export function story(state, image, layers) {
     stage.style.height = flower ? '100%' : ''
     stage.style.top = flower ? '0' : small ? sy * 100 + '%' : ''
     stage.classList.toggle('flower', flower)
-    if (failed)
-      stage.style.backgroundImage = flower
-        ? 'url(' + image('retorno') + ')'
-        : 'none'
     const live = !!model && !failed && (flower || !state.low)
+    // CSS owns the entire poster on resize, chapter re-entry and context loss.
+    stage.classList.toggle('poster', flower && !live && opacity > 0)
+    stage.style.filter = flower && usePoster && dissolve > 0 && dissolve < 1
+      ? 'blur(' + Math.sin(Math.PI * dissolve) * 10 + 'px)' : ''
     canvas.hidden = !live
     pack.el.hidden = flower || live
     $('#reveal').classList.toggle('flat', !live)
@@ -325,7 +348,8 @@ export function story(state, image, layers) {
       if (
         model.draw({
           bloom,
-          zoom: 1 + 0.32 * toMacro + 0.56 * (1 - bloom),
+          zoom: 1 + 0.32 * toMacro,
+          bud: { x: anchorX / w, y: anchorY / h, span: span / h },
           low: state.low,
           still,
           density: state.density,
@@ -399,6 +423,9 @@ export function story(state, image, layers) {
   refresh()
   return {
     refresh,
+    flat:()=>failed,
+    lift(value){lidTarget=Number(value);galleryAngle=0;schedule()},
+    scent(){if(!state.reduced&&lidTarget){model?.spray();schedule()}},
     unpack,
     gallery(el, i, name) {
       unpack(-1)
@@ -407,7 +434,7 @@ export function story(state, image, layers) {
       title = name
       if (failed) {
         $('#view').hidden = true
-        $('#gift').hidden = true
+        $('.portrait').onfallback?.()
       }
       if (showGallery && el) {
         host.append(canvas)

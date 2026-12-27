@@ -86,7 +86,7 @@ section{min-height:var(--unit);display:flex;align-items:center;justify-content:s
 #atelie{background:#281e15}
 #retorno{background:linear-gradient(90deg,#0c170f 22%,transparent 70%),url(/images/retorno.webp) right center/auto 100% no-repeat;position:relative;overflow:hidden}
 #retorno h2{font-size:clamp(43px,5vw,96px)}
-#retorno i{position:absolute;left:72%;top:30%;background:linear-gradient(45deg,#785931,#fff8dc,#d5ac73);width:3vw;height:7vw;border-radius:90% 4% 90% 6%}
+
 footer{padding:5vw;text-align:center;font-size:10px}
 nav{display:flex;flex-wrap:wrap;gap:0 24px;justify-content:center;margin-bottom:30px}
 dialog{margin:0;width:min(100%,510px);max-width:100%;height:100dvh;max-height:100dvh;border:0;padding:70px 4%;overflow:auto}
@@ -123,7 +123,7 @@ h2,#colecao h2{font-size:12vw;margin:14px 0}
 .choices{flex-direction:column;gap:10px;margin:22px 0}
 .choices button{flex-direction:row;justify-content:start;gap:24px}.choices img{width:30%;height:9svh}
 #retorno{background:linear-gradient(transparent 35%,#0b160f 72%),url(/images/retorno-m.webp) top center/100% auto no-repeat;justify-content:end}
-#retorno i{width:6vw;height:13vw}
+
 }
 @media(max-height:550px) and (orientation:landscape){header{height:55px}header img{width:42px}.down{display:none}.rail{bottom:0}.frame article{width:48%;left:4%;top:55%}.frame article h2{font-size:33px;margin:5px 0}.frame article p{font-size:17px;margin:5px 0}.tools{gap:0}.frame button,.link{margin:0 8px 0 0}}
 .reduced *{transition:none!important;animation:none!important}
@@ -138,7 +138,7 @@ h2,#colecao h2{font-size:12vw;margin:14px 0}
 }
 
 #dew div{overflow:hidden}
-#dew div.reflection{inset:0;width:100%;transform:none;background:url(/images/1712-m.webp) center/cover;box-shadow:inset 0 0 14px #fff9}
+#dew div.reflection{inset:0;width:100%;transform:none;background:url(/images/retrato-m.webp) center/cover;box-shadow:inset 0 0 14px #fff9}
 #stage canvas{mask-image:linear-gradient(90deg,transparent,#000 24%,#000 76%,transparent),linear-gradient(transparent,#000 12%,#000 92%,transparent);mask-composite:intersect}
 @media(max-aspect-ratio:1/1){#stage canvas{mask-image:linear-gradient(transparent,#000 12%,#000 92%,transparent)}}
 #gesture output{display:block}
@@ -152,3 +152,6 @@ h2,#colecao h2{font-size:12vw;margin:14px 0}
 .plate button span{padding:9px;background:#f7ecd3}
 #colecao .portrait button{z-index:1}
 @media(max-aspect-ratio:1/1){#notes h2{font-size:min(9.6vw,5.6svh)}}
+
+#retorno i{pointer-events:none;position:absolute;top:0;left:0;width:clamp(31px,5.5vmin,70px);filter:drop-shadow(3px 5px 5px #1f14047a)}
+#retorno i svg{display:block;width:100%}
