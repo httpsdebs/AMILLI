@@ -204,7 +204,7 @@ export function mount(root, cap, i) {
     metal,
     root,
   )
-  turn(
+  const shadow = turn(
     'Sombra de contato',
     [
       [r + 0.002, y - 0.03],
@@ -293,7 +293,10 @@ export function mount(root, cap, i) {
     pose(open, split, macro, press) {
       cap.position.y = Math.max(lift * open, 1.33 * split, 1.74 * macro)
       cap.visible = macro < 0.98
-      button.position.y = y - press * Math.min(0.061, h * 0.28)
+      // Anatomy: collar and actuator rise as one part. The dip tube stays
+      // inside the glass, so nothing hangs over the bottle.
+      collar.position.y = shadow.position.y = 0.55 * split
+      button.position.y = y + 0.55 * split - press * Math.min(0.061, h * 0.28)
     },
   }
 }

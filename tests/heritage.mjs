@@ -70,3 +70,9 @@ assert(bounds(cap).min.y > bounds(ring).max.y + 0.5)
 console.log(
   'Heritage · dimensões, relevo, rótulo, tampa e líquido a 24/60/120 Hz OK',
 )
+// Anatomy: three parts (cap, pump, glass) with clear air between them.
+update({ a: 0, b: 0, ripple: 0, phase: 0 }, 0, 1, 0)
+group.updateMatrixWorld(true)
+assert(bounds(ring).min.y > bounds(jar).max.y + 0.3)
+assert(bounds(cap).min.y > bounds(root.getObjectByName('Válvula')).max.y)
+update({ a: 0, b: 0, ripple: 0, phase: 0 }, 0, 0, 0)

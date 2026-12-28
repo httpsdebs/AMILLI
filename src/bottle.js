@@ -27,13 +27,16 @@ export function bottle(parent) {
     ctx = el.querySelector('canvas').getContext('2d')
   let shown = 0,
     press = 0,
+    apart = 0,
+    away = 0,
     raf = 0,
     ready = false,
     last = -Infinity
   function layout() {
-    cap.style.transform = 'translateY(' + -shown * 16 + '%)'
-    cap.style.opacity = 1 - Math.max(0, shown - 0.62) / 0.38
-    pump.style.transform = 'translateY(' + press + '%)'
+    cap.style.transform = 'translateY(' + -shown * 15.5 + '%)'
+    // In the anatomy view the cap stays in sight as one of the three parts.
+    cap.style.opacity = 1 - (Math.max(0, away - 0.62) / 0.38) * (1 - apart)
+    pump.style.transform = 'translateY(' + (press - apart * 7.5) + '%)'
   }
   function spray() {
     if (!ready || performance.now() - last < 370) return
@@ -83,6 +86,8 @@ export function bottle(parent) {
     spray,
     update({ open, split, macro, zoom, still }) {
       shown = Math.max(open, split, macro)
+      apart = split
+      away = Math.max(open, macro)
       ready = macro > 0.97 && !still
       if (!ready && raf) {
         cancelAnimationFrame(raf)
