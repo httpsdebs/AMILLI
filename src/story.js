@@ -65,6 +65,7 @@ export function story(state, layers) {
   function fallback() {
     model?.cancel()
     failed = true
+    stage.dataset.rendering = 'fallback'
     $('.portrait').onfallback?.()
     canvas.hidden = true
     $('#view')?.setAttribute('hidden', '')
@@ -77,21 +78,23 @@ export function story(state, layers) {
   })
   canvas.addEventListener('webglcontextrestored', () => {
     failed = false
-    canvas.hidden = false
-    if (unbox >= 0) $('#exitGift').click()
-    $('#view').hidden = false
+    if (!model) loading = false
     $('.portrait').onfallback?.()
-    stage.classList.remove('poster')
     schedule()
   })
   function load() {
     if (loading || failed) return
-    if (!canvas.getContext('webgl2', { alpha: true, antialias: false }))
+    try {
+      if (!canvas.getContext('webgl2', { alpha: true, antialias: false }))
+        return fallback()
+    } catch (e) {
+      console.warn('AMILLI: WebGL indisponível', e)
       return fallback()
+    }
     loading = true
     import('./studio')
       .then(({ studio }) => {
-        if (!canvas.getContext('webgl2', { alpha: true, antialias: false }))
+        if (failed || !canvas.getContext('webgl2', { alpha: true, antialias: false }))
           return fallback()
         const gl = canvas.getContext('webgl2'),
           ext = gl.getExtension('WEBGL_debug_renderer_info')
@@ -105,12 +108,23 @@ export function story(state, layers) {
           state.software()
         model = studio(canvas, schedule)
         model.variant(showGallery ? index : 0, showGallery ? title : 'Nº 1712')
+        stage.dataset.rendering = 'webgl'
+        $('.portrait').onfallback?.()
         schedule()
       })
       .catch((e) => {
         console.warn(e)
         fallback()
       })
+  }
+  function draw(options) {
+    try {
+      return model.draw(options)
+    } catch (e) {
+      console.warn('AMILLI: falha ao renderizar 3D', e)
+      fallback()
+      return false
+    }
   }
   function visible(el, a) {
     el.style.opacity = clamp(a)
@@ -172,7 +186,7 @@ export function story(state, layers) {
       if (!gallery) $('.portrait img').hidden = false
     }
     if (gallery) {
-      canvas.hidden = failed
+      canvas.hidden = !model || failed
       if (unbox >= 0) {
         const f = still
           ? 1
@@ -195,7 +209,7 @@ export function story(state, layers) {
         if (Math.abs(goal - lid) > 0.001) schedule()
         else lid = goal
         if (
-          model.draw({
+          draw({
             open: lid,
             volume,
             angle: galleryAngle + 0.52 * mix((lid - 0.48) / 0.52),
@@ -282,7 +296,10 @@ export function story(state, layers) {
     stage.style.height = flower ? '100%' : ''
     stage.style.top = flower ? '0' : small ? '6%' : ''
     stage.classList.toggle('flower', flower)
-    const live = !!model && !failed && (flower || !state.low)
+    // Quality changes pixel density and particles, not dimensionality.
+    // Keep the original interactive scene on every WebGL2-capable device.
+    const live = !!model && !failed
+    stage.dataset.rendering = live ? 'webgl' : failed ? 'fallback' : 'loading'
     // CSS owns the entire poster on resize, chapter re-entry and context loss.
     stage.classList.toggle('poster', flower && !live && opacity > 0)
     stage.style.filter =
@@ -330,7 +347,7 @@ export function story(state, layers) {
     if (!flower && live && opacity > 0) {
       const turn = angle % (Math.PI * 2)
       if (
-        model.draw({
+        draw({
           angle:
             (turn > Math.PI
               ? turn - 2 * Math.PI
@@ -345,6 +362,7 @@ export function story(state, layers) {
           open,
           split,
           macro,
+          low: state.low,
           still,
           density: state.density,
         })
@@ -354,7 +372,7 @@ export function story(state, layers) {
       pack.update({ open, split, macro, zoom: framing, still })
     else if (model && !failed && opacity > 0 && toMacro < 1) {
       if (
-        model.draw({
+        draw({
           bloom,
           zoom: 1 + 0.32 * toMacro,
           bud: { x: anchorX / w, y: anchorY / h, span: span / h },
