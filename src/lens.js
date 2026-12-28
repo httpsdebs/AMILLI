@@ -20,7 +20,7 @@ export function waterLens(canvas, src, refresh) {
     refresh()
   }
   photo.src = src
-  function water(x, y, r, length, neck, contact, opacity, scale, ax, ay) {
+  function water(x, y, r, length, neck, contact, opacity, scale, ax, ay, glow = 1) {
     if (r < 0.75 || opacity <= 0) return
     const w = Math.ceil(2 * r + 4),
       h = Math.ceil(length + 4)
@@ -84,8 +84,8 @@ export function waterLens(canvas, src, refresh) {
         for (let c = 0; c < 3; c++)
           out.data[m + c] =
             shadow *
-            ((pixels[k + c] * 0.86 + [19, 22, 19][c]) * (1 - f) +
-              rim +
+            ((pixels[k + c] * 0.86 + [19, 22, 19][c] * glow) * (1 - f) +
+              rim * glow +
               high * 224)
         out.data[m + 3] =
           255 *
@@ -184,11 +184,15 @@ export function waterLens(canvas, src, refresh) {
     const size =
       (mobile ? Math.min(0.051 * w, 36 * s) : Math.min(0.044 * h, 42 * s)) *
       Math.cbrt(mass)
-    const r = (size * (1 - 0.615 * pull)) / Math.sqrt(1 + 0.3 * neck)
-    const len = 2 * r * (1 + 0.76 * neck - 0.19 * contact)
+    // The same drop all the way down: it keeps its volume after letting go.
+    const r = (size * (1 - 0.08 * pull)) / Math.sqrt(1 + 0.3 * neck)
+    const len = 2 * r * (1 + 0.76 * neck - 0.19 * contact + 0.16 * pull)
     const xx = x + pull * ((mobile ? 0.5 : 0.623) * w - x)
+    // Screen space: the camera drifts past the petal, but the drop only falls.
     const yy =
-      y + h * (Math.max(0, t - 0.65) / 0.2) ** 2 * 0.296 + recovery * size * 0.6
+      initial +
+      h * 0.27 * clamp((t - 0.65) / 0.2) ** 1.6 +
+      recovery * size * 0.6
     water(
       xx,
       yy - r * contact * 0.43,
@@ -196,10 +200,12 @@ export function waterLens(canvas, src, refresh) {
       len,
       neck,
       contact,
-      (1 - ease((t - 0.852) / 0.046)) * ease((t - 0.29) / 0.06),
+      // It melts into the rising cap instead of hovering over the bottle.
+      (1 - ease((t - 0.81) / 0.05)) * ease((t - 0.29) / 0.06),
       s,
       ax,
       ay + release * 65,
+      1 + 0.45 * release,
     )
   }
 }
