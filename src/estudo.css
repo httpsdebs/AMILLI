@@ -144,3 +144,27 @@ header {background:linear-gradient(#050c06a8,transparent)}
  #colecao #wrap:has(#puff:not([hidden])) button{font-size:9px;padding:0 2px}
  .profile .match{justify-content:center}
 }
+
+/* III · A única pétala ocupa o lado iluminado. O vidro vem do palco do capítulo IV. */
+#dew {z-index:2;background:none}
+#dew::before {content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 47% 53%,#1e2b20,#0d1c13 54%,#06110d);opacity:var(--field)}
+#dew canvas {position:absolute;inset:0;width:100%;height:100%;border-radius:0}
+#dew small,#dew a {position:absolute;left:70%;color:#f6ebd6;opacity:var(--caption);text-shadow:0 2px 9px #000}
+#dew small {top:49%;font-size:clamp(12px,1vw,21px);letter-spacing:.26em}
+#dew a {top:55%;pointer-events:auto;color:var(--gold)}
+#dew a[hidden]{display:none}
+@media(max-aspect-ratio:1/1){
+ #dew small,#dew a {top:auto;left:max(7%,env(safe-area-inset-left));bottom:calc(13% + env(safe-area-inset-bottom))}
+ #dew a {bottom:calc(5% + env(safe-area-inset-bottom))}
+}
+#inicio .frame::before {opacity:max(var(--bud-opacity,1),var(--forest,0))}
+@media(orientation:portrait){
+ #ensemble {background:linear-gradient(#101b13,#352918 62%,#0d1a11)}
+ #ensemble picture {display:block;padding-top:max(24px,calc(78px + env(safe-area-inset-top) - 10vw))}
+ #ensemble img {mask-image:linear-gradient(transparent,#000 10%,#000 96%,transparent)}
+ #ensemble figcaption {background:none;padding-block:14px 0}
+ #ensemble a {color:var(--gold);border-bottom:1px solid #dec18d66}
+ header.over-case {background:linear-gradient(#09140fe6,transparent) !important}
+}
+/* Contain the horizontal motion as a new fragrance slides into view. */
+#colecao.heritage {overflow-x:clip}

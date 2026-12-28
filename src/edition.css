@@ -12,9 +12,6 @@ header button,#sound,.rail a,.down{min-width:44px;min-height:44px}
 #sound:focus-visible{outline-offset:1px}
 #bloom{background:radial-gradient(ellipse at 62% 22%,#78805a59,transparent 50%),linear-gradient(120deg,#0b190f,#273621 57%,#101e16)}
 #bloom:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(125deg,transparent 0 11%,#0c160caa 15%,transparent 19%);filter:blur(5vmin)}
-#dew div.reflection{background:transparent;box-shadow:none}
-#dew>div{will-change:transform}
-#dew small{background:linear-gradient(90deg,#10190db3,transparent);padding:10px 25px 10px 10px}
 #stage canvas{mask-image:linear-gradient(90deg,transparent,#000 19%,#000 81%,transparent),linear-gradient(transparent,#000 9%,#000 90%,transparent);mask-composite:intersect}
 #inicio .frame article{z-index:2}
 #gesture output{min-height:3em}

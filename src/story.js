@@ -1,23 +1,24 @@
+import { focus as cameraPath } from './optics'
 import { retorno } from './retorno'
 import { lens as photos } from 'virtual:amilli'
-import { focus } from './optics'
 import { waterLens } from './lens'
 import { bottle } from './bottle'
 const $ = (s) => document.querySelector(s),
   clamp = (x) => Math.min(1, Math.max(0, x)),
   mix = (x) => clamp(x) ** 2 * (3 - 2 * clamp(x))
-export function story(state, image, layers) {
+export function story(state, layers) {
   const frame = $('.frame'),
     stage = $('#stage'),
     canvas = $('#model'),
     hero = $('#hero'),
     rail = $('.rail'),
     dew = $('#dew'),
-    lens = $('#dew div')
+    lens = $('#dew canvas')
   const pack = bottle(stage)
   const petal = retorno($('#retorno'))
   const resizeEnd = new ResizeObserver(schedule)
-  for(const el of [document.body,$('#retorno'),$('footer')]) resizeEnd.observe(el)
+  for (const el of [document.body, $('#retorno'), $('footer')])
+    resizeEnd.observe(el)
   let galleryAngle = 0,
     opened = 0,
     last = 0,
@@ -25,9 +26,14 @@ export function story(state, image, layers) {
     destination = -1,
     from = -1,
     since = 0
-  let lid=0,lidTarget=0,lastLid=0
+  let volume = 50,
+    lid = 0,
+    lidTarget = 0,
+    lastLid = 0
   function unpack(step) {
-    lid=lidTarget=0
+    model?.cancel()
+    lidTarget = 0
+    if (step < 0) lid = 0
     from = unbox < 0 ? 0 : unbox
     destination = step
     since = performance.now()
@@ -57,6 +63,7 @@ export function story(state, image, layers) {
     }
   }
   function fallback() {
+    model?.cancel()
     failed = true
     $('.portrait').onfallback?.()
     canvas.hidden = true
@@ -130,8 +137,7 @@ export function story(state, image, layers) {
 
   const refract = waterLens(
     lens,
-    photos.orvalho || import.meta.env.BASE_URL + 'images/orvalho.webp',
-    image('1712'),
+    photos.macro || import.meta.env.BASE_URL + 'images/macro.webp',
     schedule,
   )
 
@@ -144,12 +150,18 @@ export function story(state, image, layers) {
       small = matchMedia('(max-aspect-ratio:1/1)').matches
     petal(still)
     const p = still
-      ? [0, 1.85, 2.4, 3.56, 4.66, 5.8][
+      ? [0, 1.85, 2.9, 3.56, 4.66, 5.8][
           Math.min(5, Math.floor(raw * 0.866 + 0.35))
         ]
       : raw
     const rect = $('#colecao').getBoundingClientRect(),
       gallery = host && rect.top < innerHeight * 0.7 && rect.bottom > 0
+    $('header').classList.toggle(
+      'over-case',
+      small &&
+        rect.top > 0 &&
+        $('#ensemble').getBoundingClientRect().top < h * 0.15,
+    )
     $('header').style.background =
       raw > 0.25 ? 'linear-gradient(#09140ff2, #09140f88 65%, transparent)' : ''
     if ((raw > 0.03 && raw < 7) || host) load()
@@ -173,15 +185,20 @@ export function story(state, image, layers) {
       }
       if (model && !failed) {
         $('.portrait img').hidden = true
-        const now=performance.now()
-        lid=still?lidTarget:lid+(lidTarget-lid)*(1-Math.exp(-Math.min(70,now-lastLid)*.01))
-        lastLid=now
-        if(Math.abs(lidTarget-lid)>.001)schedule()
-        else lid=lidTarget
+        const now = performance.now()
+        const goal = destination === 2 && unbox >= 1.99 ? lidTarget : 0
+        lid = still
+          ? goal
+          : lid +
+            (goal - lid) * (1 - Math.exp(-Math.min(70, now - lastLid) * 0.01))
+        lastLid = now
+        if (Math.abs(goal - lid) > 0.001) schedule()
+        else lid = goal
         if (
           model.draw({
-            open:lid,
-            angle:galleryAngle+.52*lid,
+            open: lid,
+            volume,
+            angle: galleryAngle + 0.52 * mix((lid - 0.48) / 0.52),
             tilt,
             unbox,
             low: state.low,
@@ -193,87 +210,97 @@ export function story(state, image, layers) {
       }
       return
     }
-    if (raw > (still ? 6 : 7)) return
+    if (raw > (still ? 6 : 7)) {
+      model?.cancel()
+      return
+    }
     const intro = 1 - mix((p - 0.08) * 2.22),
       bloom = mix((p - 0.91) / 0.97),
       toMacro = mix((p - 1.87) / 0.34)
-    const { fall, iris, x, y, slide } = focus(p),
-      show = mix((p - 3.23) / 0.29)
-    const cx = small ? x - 17 * fall : x,
-      cy = small ? y - 11 * slide : y
-    const settle = small ? mix((p - 3.04) / 0.32) : 1
-    const rectStage = small
-      ? [0, 0.06 + 0.265 * (1 - settle), 1, 0.43]
-      : [0.42, 0, 0.58, 1]
+    const { t, show, field, focus, caption, travel, distance } = cameraPath(p)
     // Measured on the approved 1536 × 1024 WebP. Keep the axis from the
     // calyx at (1230,695) to the upper lip at (823,151) through the handoff.
     const w = frame.clientWidth
-    const travelBud = mix((p - .14) / .52)
+    const travelBud = mix((p - 0.14) / 0.52)
     const scale = Math.max(w / 1536, hero.clientHeight / 1024)
-    const baseX = (w - 1536 * scale) * (small ? .88 : .63) + 1230 * scale
-    const baseY = hero.offsetTop + (hero.clientHeight - 1024 * scale) * (small ? 0 : .12) + 695 * scale
-    const span = Math.min(.53 * h, .63 * w)
-    const anchorX = w * .5 + span * .38
-    const anchorY = h * .47 + span * .5
+    const baseX = (w - 1536 * scale) * (small ? 0.88 : 0.63) + 1230 * scale
+    const baseY =
+      hero.offsetTop +
+      (hero.clientHeight - 1024 * scale) * (small ? 0 : 0.12) +
+      695 * scale
+    const span = Math.min(0.53 * h, 0.63 * w)
+    const anchorX = w * 0.5 + span * 0.38
+    const anchorY = h * 0.47 + span * 0.5
     const shift = 1 + travelBud * (span / (544 * scale) - 1)
     hero.style.transformOrigin = baseX + 'px ' + (baseY - hero.offsetTop) + 'px'
-    hero.style.transform = `translate(${(anchorX-baseX)*travelBud}px,${(anchorY-baseY)*travelBud}px) scale(${shift})`
+    hero.style.transform = `translate(${(anchorX - baseX) * travelBud}px,${(anchorY - baseY) * travelBud}px) scale(${shift})`
     const usePoster = !model || failed
-    const dissolve = usePoster ? mix((p - .69) / .24) : mix((p - .63) / .3)
+    const dissolve = usePoster ? mix((p - 0.69) / 0.24) : mix((p - 0.63) / 0.3)
     const budOpacity = 1 - dissolve
     hero.classList.toggle('moving', travelBud > 0)
-    hero.style.setProperty('--edgeFade',travelBud * (small ? 10 : 15) + '%')
-    hero.style.filter = usePoster && dissolve > 0 && dissolve < 1
-      ? 'blur(' + Math.sin(Math.PI * dissolve) * 10 + 'px)' : 'none'
-    frame.style.setProperty('--garden', travelBud * (1-toMacro))
+    hero.style.setProperty('--edgeFade', travelBud * (small ? 10 : 15) + '%')
+    hero.style.filter =
+      usePoster && dissolve > 0 && dissolve < 1
+        ? 'blur(' + Math.sin(Math.PI * dissolve) * 10 + 'px)'
+        : 'none'
+    frame.style.setProperty('--garden', travelBud * (1 - toMacro))
     frame.style.setProperty('--bud-opacity', String(budOpacity))
     visible(hero, budOpacity)
     visible($('#intro'), intro)
     visible(rail, intro)
     visible($('#bloom'), mix((p - 0.44) / 0.42) * (1 - toMacro))
-    visible(dew, toMacro * (1 - mix((p - 3.12) / 0.31)))
-    lens.style.left = cx + '%'
-    lens.style.top = cy + '%'
-    lens.style.transform =
-      'translate(-50%,-50%) scale(' +
-      (1 + 1.45 * fall) +
-      ',' +
-      (1 + 1.45 * fall + 0.52 * Math.sin(fall * Math.PI)) +
-      ')'
-    if (toMacro > 0 && iris < 1) refract(cx, cy, frame.clientWidth, h, fall)
-    let flower = p < 2.23
-    const opacity = flower ? (usePoster ? mix((p - .69) / .16) : mix((p - .54) / .09)) : mix((p - 2.98) / 0.22)
+    frame.style.setProperty('--forest', toMacro * (1 - focus))
+    visible(dew, toMacro * (1 - mix((t - 0.91) / 0.036)))
+    dew.style.setProperty('--field', field)
+    dew.style.setProperty('--caption', caption)
+    dew.querySelector('a').hidden = !(still || failed) || caption < 0.5
+    if (toMacro > 0 && t < 0.946) refract(t, w, h, state.low)
+    const flower = p < 2.21
+    const opacity = flower
+      ? usePoster
+        ? mix((p - 0.69) / 0.16)
+        : mix((p - 0.54) / 0.09)
+      : mix((t - 0.68) / 0.14)
     visible(stage, opacity)
-    if (flower && toMacro > 0)
-      stage.style.clipPath =
-        'ellipse(' +
-        (1 - toMacro) * 108 +
-        '% ' +
-        (1 - toMacro) * 91 +
-        '% at 37% 45%)'
-    const [sx, sy, sw, sh] = rectStage
-    if (!flower || !toMacro)
-      stage.style.clipPath =
-        flower || iris >= 1
-          ? 'none'
-          : `circle(${11 + iris * 136}vmin at ${(cx - 100 * sx) / sw}% ${(cy - 100 * sy) / sh}%)`
+    stage.style.clipPath = 'none'
+    // One closed bottle, initially below the falling drop. Finish at the
+    // untransformed camera of chapter IV, in either direction of travel.
+    stage.style.transformOrigin = '50% 11%'
+    stage.style.transform =
+      flower || t === 1
+        ? 'none'
+        : 'translate(' +
+          (small ? 0 : -0.092) * w * travel +
+          'px,' +
+          0.98 * h * distance +
+          'px) scale(' +
+          (1 + (small ? 1.53 : 0.51) * travel) +
+          ')'
     stage.style.pointerEvents = p > 3.3 ? 'auto' : 'none'
     stage.style.width = flower ? '100%' : ''
     stage.style.left = flower ? '0' : ''
     stage.style.height = flower ? '100%' : ''
-    stage.style.top = flower ? '0' : small ? sy * 100 + '%' : ''
+    stage.style.top = flower ? '0' : small ? '6%' : ''
     stage.classList.toggle('flower', flower)
     const live = !!model && !failed && (flower || !state.low)
     // CSS owns the entire poster on resize, chapter re-entry and context loss.
     stage.classList.toggle('poster', flower && !live && opacity > 0)
-    stage.style.filter = flower && usePoster && dissolve > 0 && dissolve < 1
-      ? 'blur(' + Math.sin(Math.PI * dissolve) * 10 + 'px)' : ''
+    stage.style.filter =
+      flower && usePoster && dissolve > 0 && dissolve < 1
+        ? 'blur(' + Math.sin(Math.PI * dissolve) * 10 + 'px)'
+        : ''
+    if (!flower && t < 1)
+      stage.style.filter = 'blur(' + (small ? 5 : 9) * (1 - focus) + 'px)'
     canvas.hidden = !live
     pack.el.hidden = flower || live
     $('#reveal').classList.toggle('flat', !live)
     const split = mix((p - 3.95) / 0.42) * (1 - mix((p - 5) / 0.38)),
       macro = mix((p - 5.25) / 0.46)
-    visible($('#reveal'), show * (1 - mix((p - 3.87) / 0.32)))
+    visible(
+      $('#reveal'),
+      (small && !still ? mix((t - 0.958) / 0.042) : show) *
+        (1 - mix((p - 3.87) / 0.32)),
+    )
     visible($('#notes'), mix((p - 4.19) / 0.22) * (1 - mix((p - 5.02) / 0.3)))
     visible($('#gesture'), mix((p - 5.35) / 0.29))
     const next = p < 4.69 ? 0 : p < 4.91 ? 1 : 2
@@ -284,31 +311,24 @@ export function story(state, image, layers) {
     $('#fog').style.opacity = still
       ? 0
       : Math.sin(Math.PI * clamp((p - 5.92) / 0.86)) * 0.85
+    if (t < 0.9 && target) {
+      target = 0
+      opened = 0
+      $('#cap').textContent = 'Retirar tampa'
+    }
+    const now = performance.now(),
+      dt = Math.min(0.05, (now - last) / 1000)
+    last = now
+    opened = still
+      ? target
+      : opened + (target - opened) * (1 - Math.exp(-dt * 8))
+    if (Math.abs(opened - target) > 0.001) schedule()
+    else opened = target
+    const open = opened * (1 - split) * (1 - macro) * show
+    const zoom = 1 + (+$('#zoom').value - 1) * (1 - split) * (1 - macro) * show
+    const framing = zoom > 1 ? 1 + (zoom - 1) * (1 - open) : zoom
     if (!flower && live && opacity > 0) {
-      const now = performance.now(),
-        dt = Math.min(0.05, (now - last) / 1000)
-      last = now
-      opened = still
-        ? target
-        : opened + (target - opened) * (1 - Math.exp(-dt * 8))
-      if (Math.abs(opened - target) > 0.001) schedule()
-      else opened = target
-      const reveal = mix((p - 3.04) / 0.53),
-        turn = angle % (Math.PI * 2)
-      const travel = still ? 1 : mix((p - 3.015) / 0.56)
-      const flowerPass = 1 - mix((travel - 0.12) / 0.43)
-      const capPass =
-        mix((travel - 0.22) / 0.27) * (1 - mix((travel - 0.49) / 0.22))
-      const labelPass =
-        mix((travel - 0.57) / 0.18) * (1 - mix((travel - 0.75) / 0.25))
-      const open = opened * (1 - split) * (1 - macro)
-      const zoom =
-        1 +
-        flowerPass * 1.52 +
-        capPass * 1.08 +
-        labelPass * 0.93 +
-        (+$('#zoom').value - 1) * (1 - split) * (1 - macro) +
-        macro * 1.45
+      const turn = angle % (Math.PI * 2)
       if (
         model.draw({
           angle:
@@ -318,14 +338,10 @@ export function story(state, image, layers) {
                 ? turn + 2 * Math.PI
                 : turn) *
               (1 - macro) +
-            0.74 * macro -
-            0.21 * flowerPass +
-            0.19 * capPass,
-          focusX: -0.37 * flowerPass + 0.24 * labelPass,
-          focusY: 0.54 * flowerPass + 1.31 * capPass - 0.15 * labelPass,
+            0.74 * macro,
           tilt,
-          zoom,
-          lighting: +$('#light').value + 0.55 * (1 - reveal),
+          zoom: framing + macro * 1.45,
+          lighting: +$('#light').value,
           open,
           split,
           macro,
@@ -335,15 +351,7 @@ export function story(state, image, layers) {
       )
         schedule()
     } else if (!flower)
-      pack.update({
-        open: Math.max(target, macro > 0.5 ? 1 : 0),
-        split,
-        zoom:
-          +$('#zoom').value * (1 - split) * (1 - macro) +
-          split * (1 - macro) +
-          macro,
-        still,
-      })
+      pack.update({ open, split, macro, zoom: framing, still })
     else if (model && !failed && opacity > 0 && toMacro < 1) {
       if (
         model.draw({
@@ -395,6 +403,7 @@ export function story(state, image, layers) {
     schedule()
   }
   $('#spray').onclick = () => {
+    if (+$('#gesture').style.opacity < 0.99 || showGallery) return
     if (!state.reduced) {
       if (!pack.el.hidden) pack.spray()
       else {
@@ -423,11 +432,32 @@ export function story(state, image, layers) {
   refresh()
   return {
     refresh,
-    flat:()=>failed,
-    lift(value){lidTarget=Number(value);galleryAngle=0;schedule()},
-    scent(){if(!state.reduced&&lidTarget){model?.spray();schedule()}},
+    flat: () => failed,
+    volume(ml) {
+      volume = ml
+      schedule()
+    },
+    lift(value) {
+      if (!value) model?.cancel()
+      lidTarget = Number(value)
+      galleryAngle = 0
+      schedule()
+    },
+    scent() {
+      if (
+        !state.reduced &&
+        lidTarget &&
+        lid > 0.95 &&
+        destination === 2 &&
+        unbox >= 1.99
+      ) {
+        model?.spray()
+        schedule()
+      }
+    },
     unpack,
-    gallery(el, i, name) {
+    gallery(el, i, name, ml) {
+      volume = ml
       unpack(-1)
       host = el
       index = i

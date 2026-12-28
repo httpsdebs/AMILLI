@@ -35,15 +35,17 @@ export function surface() {
   }
 }
 export function focus(p) {
-  const smooth = (x) => ((x = Math.max(0, Math.min(1, x))), x * x * (3 - 2 * x))
-  const slide = smooth((p - 2.19) / 0.56),
-    fall = smooth((p - 2.75) / 0.43),
-    iris = smooth((p - 3.03) / 0.37)
+  const clamp = (x) => Math.max(0, Math.min(1, x))
+  const mix = (x) => clamp(x) ** 2 * (3 - 2 * clamp(x))
+  const t = clamp((p - 2.21) / 1.29)
+  const travel = 1 - mix((t - 0.822) / 0.178)
   return {
-    slide,
-    fall,
-    iris,
-    x: 37 + 18 * slide + 12 * fall,
-    y: 35 + 15 * slide - 4 * Math.sin(slide * Math.PI) + 15 * fall ** 2,
+    t,
+    travel,
+    show: mix((t - 0.9) / 0.1),
+    field: 1 - mix((t - 0.69) / 0.175),
+    focus: mix((t - 0.813) / 0.187),
+    caption: 1 - mix((t - 0.59) / 0.11),
+    distance: travel * (1 - mix((t - 0.66) / 0.19) * 0.56),
   }
 }

@@ -4,7 +4,11 @@ import {discovery,accord} from './discovery'
 import {names,ids,colors,notes,lines,layers,plants,quiz} from './data'
 import {story} from './story'
 const $=s=>document.querySelector(s), dialog=$('dialog'),panel=$('#panel')
-const image=id=>{const key=(id==='1712'?'retrato':id)+(innerWidth<=700&&!/^(closed|case)-/.test(id)?'-m':'');return embedded[key]||import.meta.env.BASE_URL+'images/'+key+'.webp'}
+const image=(id,ml=100)=>{
+ const sized=(ml===30||ml===50)&&(ids.includes(id)||id.startsWith('case-'))
+ const key=(id==='1712'?'retrato':id)+(sized?'-'+ml:innerWidth<=700&&!/^(closed|case)-/.test(id)?'-m':'')
+ return embedded[key]||import.meta.env.BASE_URL+'images/'+key+'.webp'
+}
 const read=(k,v)=>{try{return JSON.parse(localStorage.getItem('amilli.'+k))??v}catch{return v}}
 const save=(k,v)=>{try{localStorage.setItem('amilli.'+k,JSON.stringify(v));return true}catch{return false}}
 const state=quality(read('quality',read('low',false)?'low':'auto'),read('motion',matchMedia('(prefers-reduced-motion: reduce)').matches))
@@ -15,7 +19,7 @@ $('footer nav').innerHTML=nav
 const hide=()=>$('#loader').hidden=true
 $('#loader button').onclick=hide
 Promise.allSettled([$('#hero').decode(),document.fonts.ready]).then(hide)
-const film=story(state,image,layers)
+const film=story(state,layers)
 const sizes=[30,50,100],oldBag=read('bag',[]),saved=read('volumes',null)
 const bag=ids.flatMap((_,i)=>sizes.map((size,j)=>{
  const n=saved?.[3*i+j]??(size===50?oldBag?.[i]:0)
@@ -27,7 +31,7 @@ let volume=1,compare=[]
 const families=['Floral verde','Floral ambarado','Floral fresco','Amadeirado resinoso','Cítrico solar']
 const chords=[['Bergamota, pera, folhas','Lírio, jasmim, magnólia','Almíscar, sândalo, âmbar'],['Ameixa e pimenta rosa','Rosa escura','Patchouli e âmbar'],['Chá branco e bergamota','Jasmim e lótus','Almíscar'],['Cedro','Sândalo e vetiver','Baunilha e resinas'],['Mandarina','Flor de laranjeira e neroli','Mel e âmbar']]
 function comparisons(){
- show('<h2>Contrapontos</h2><p>Escolha até três fragrâncias.</p>'+names.map((n,i)=>'<button data-compare="'+i+'" aria-pressed="'+compare.includes(i)+'" '+(compare.length>=3&&!compare.includes(i)?'disabled':'')+'>'+n+'</button>').join('')+compare.map(i=>'<div class="pair"><img src="'+image(ids[i])+'" alt=""><a href="#'+ids[i]+'">'+names[i]+' →</a><p>'+families[i]+' · intensidade '+[4,9,2,8,6][i]+'/10</p>'+chords[i].map((text,k)=>'<p><em>'+['Saída','Coração','Fundo'][k]+'</em> · '+text+'</p>').join('')+'</div>').join(''))
+ show('<h2>Contrapontos</h2><p>Escolha até três fragrâncias.</p>'+names.map((n,i)=>'<button data-compare="'+i+'" aria-pressed="'+compare.includes(i)+'" '+(compare.length>=3&&!compare.includes(i)?'disabled':'')+'>'+n+'</button>').join('')+compare.map(i=>'<div class="pair"><img src="'+image(ids[i],sizes[volume])+'" alt=""><a href="#'+ids[i]+'">'+names[i]+' →</a><p>'+families[i]+' · intensidade '+[4,9,2,8,6][i]+'/10</p>'+chords[i].map((text,k)=>'<p><em>'+['Saída','Coração','Fundo'][k]+'</em> · '+text+'</p>').join('')+'</div>').join(''))
  panel.querySelectorAll('[data-compare]').forEach(b=>b.onclick=()=>{
   const i=+b.dataset.compare
   compare=compare.includes(i)?compare.filter(x=>x!==i):[...compare,i]
@@ -55,7 +59,7 @@ function list(fav){
  bag.forEach((qty,key)=>{
   const i=Math.floor(key/3),j=key%3
   if(fav?j!==1||!likes.includes(i):!qty)return
-  rows+=`<div class="pair"><img alt="" src="${image(ids[i])}"><a href="#${ids[i]}">${names[i]}</a><br>
+  rows+=`<div class="pair"><img alt="" src="${image(ids[i],fav?sizes[volume]:sizes[j])}"><a href="#${ids[i]}">${names[i]}</a><br>
    ${fav?'':`<small>${sizes[j]} ml</small> <button aria-label="Diminuir" data-n="-1" data-i="${key}">−</button>${qty} <button aria-label="Aumentar" data-n="1" data-i="${key}">+</button>`}
    <button data-n="0" data-i="${fav?i:key}">Remover</button></div>`
  })
@@ -77,7 +81,7 @@ function product(i){
  collection.style.backgroundColor=i?colors[i]:''
  portrait.classList.remove('stills')
  portrait.removeAttribute('data-pose')
- portrait.innerHTML='<img alt="Frasco de '+names[i]+'" loading="lazy" src="'+image(ids[i])+'"><button id="view">Explorar 3D</button>'
+ portrait.innerHTML='<img alt="Frasco de '+names[i]+'" loading="lazy" src="'+image(ids[i],sizes[volume])+'"><button id="view">Explorar 3D</button>'
  portrait.insertAdjacentHTML('beforeend','<button id="gift">Abrir estojo</button><div id="wrap" hidden><button id="spin">Girar</button><button id="lift" hidden>Retirar tampa</button><button id="puff" hidden>Borrifar</button><button id="advance">Abrir tampa</button><button id="rewind">Restaurar</button><button id="exitGift">Sair</button></div>')
  let step=0,uncapped=false
  function display(){
@@ -91,7 +95,7 @@ function product(i){
   $('#lift').hidden=flat||step!==2
   $('#puff').hidden=flat||step!==2||!uncapped
   if(flat){
-   const src=image((!inBox||step>1?'':step?'case-':'closed-')+ids[i])
+   const src=image((!inBox||step>1?'':step?'case-':'closed-')+ids[i],sizes[volume])
    if(shot.getAttribute('src')!==src)shot.src=src
    shot.alt=(!inBox?'Frasco de ':['Estojo fechado de ','Estojo aberto de ','Frasco de ','Rótulo de '][step])+names[i]
    shot.hidden=false
@@ -129,13 +133,16 @@ function product(i){
  $('#fav').onclick=()=>{likes=likes.includes(i)?likes.filter(x=>x!==i):[...likes,i];save('likes',likes);count();updateFav()}
  $('#sizes').innerHTML=sizes.map((n,j)=>'<button aria-pressed="'+(j===volume)+'">'+n+' ml</button>').join('')
  const sizeButtons=[...$('#sizes').children]
- sizeButtons.forEach((b,j)=>b.onclick=()=>{volume=j;sizeButtons.forEach((x,k)=>x.setAttribute('aria-pressed',j===k))})
+ sizeButtons.forEach((b,j)=>b.onclick=()=>{volume=j;film.volume(sizes[j])
+ if(film.flat())display()
+ else portrait.querySelector('img').src=image(ids[i],sizes[j])
+ sizeButtons.forEach((x,k)=>x.setAttribute('aria-pressed',j===k))})
  $('#compare').onclick=()=>{if(!compare.includes(i))compare=[i,...compare.slice(0,2)];comparisons()}
  if(['Anterior','Próxima'].includes(focus))collection.querySelector('[aria-label="'+focus+'"]').focus({preventScroll:true})
  $('#add').onclick=()=>{const key=i*3+volume;bag[key]=Math.min(999,bag[key]+1);save('volumes',bag);count();list(false)}
  $('#share').onclick=async e=>{const link=location.href.split('#')[0]+'#'+ids[i];try{await navigator.clipboard.writeText(link);e.target.textContent='Link copiado'}catch{show('<p>Link da fragrância</p><input readonly aria-label="Link">');$('dialog input').value=link;$('dialog input').select()}}
  $('#view').onclick=()=>{view=!view;toggle()}
- function toggle(){film.gallery(view?portrait:null,i,names[i]);display();$('#view').textContent=view?'Ver fotografia':'Explorar 3D'}
+ function toggle(){film.gallery(view?portrait:null,i,names[i],sizes[volume]);display();$('#view').textContent=view?'Ver fotografia':'Explorar 3D'}
  toggle()
 }
 let x
@@ -189,7 +196,28 @@ $('#sound').onclick=()=>{
  }
  playing=!playing;audioState()
 }
-route()
+// Preserve the precise camera when reloading from a chapter link. Native
+// fragment routing remains unchanged for new visits and ordinary navigation.
+addEventListener('pagehide',()=>{
+ const pos=scrollY/$('.frame').clientHeight
+ try{
+  if(pos>=2.21&&pos<3.5)sessionStorage.setItem('amilli.dew',JSON.stringify([location.href,pos]))
+  else sessionStorage.removeItem('amilli.dew')
+ }catch{}
+})
+let restored=false
+if(performance.getEntriesByType('navigation')[0]?.type==='reload'){
+ try{
+  const [url,pos]=JSON.parse(sessionStorage.getItem('amilli.dew')||'[]')
+  if(location.href===url&&pos>=2.21&&pos<3.5){
+   restored=true
+   const restore=()=>scrollTo(0,Math.round(pos*$('.frame').clientHeight))
+   restore()
+   addEventListener('pageshow',()=>requestAnimationFrame(restore),{once:true})
+  }
+ }catch{}
+}
+if(!restored)route()
 matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',e=>{
  if(read('motion',null)===null){state.reduced=e.matches;film.refresh()}
 })

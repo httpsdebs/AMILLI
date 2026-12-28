@@ -1,3 +1,4 @@
+import { mount, signature } from './encaixe'
 import * as T from 'three'
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js'
 import { relief } from './relief'
@@ -174,11 +175,9 @@ export function heritage(parent, refresh) {
   add(
     'Ouro acetinado',
     cut([
-      [77, 0, 0, 0],
-      [77, 58, 57, 21],
-      [177, 58, 57, 21],
-      [177, 75, 67, 27],
-      [174, 78, 70, 28],
+      [182.76, 0, 0, 0],
+      [182.76, 78, 70, 29],
+      [180, 81, 73, 31],
       [155, 101, 87, 42],
       [152, 103, 88, 44],
       [89, 103, 88, 44],
@@ -200,84 +199,16 @@ export function heritage(parent, refresh) {
       polished,
       cap,
     )
-  const ring = add(
-    'Colar',
-    cut([
-      [210, 38, 37, 10],
-      [210, 71, 61, 25],
-      [207, 74, 63, 27],
-      [190, 74, 63, 27],
-      [188, 71, 61, 25],
-      [188, 53, 49, 14],
-      [177, 52, 48, 14],
-      [177, 38, 37, 10],
-      [210, 38, 37, 10],
-    ]),
-    gold,
-  )
-  // Interlocking serif strokes embedded into the front facet.
-  const lines = [
-    [
-      [324, 134],
-      [338, 100],
-      [352, 134],
-    ],
-    [
-      [330, 122],
-      [347, 122],
-    ],
-    [
-      [334, 100],
-      [341, 100],
-    ],
-    [
-      [322, 134],
-      [331, 134],
-    ],
-    [
-      [347, 134],
-      [355, 134],
-    ],
-    [
-      [338, 134],
-      [338, 107],
-      [350, 129],
-      [362, 107],
-      [362, 134],
-    ],
-    [
-      [334, 134],
-      [342, 134],
-    ],
-    [
-      [358, 134],
-      [366, 134],
-    ],
-    [
-      [358, 107],
-      [366, 107],
-    ],
-  ]
-  for (const line of lines)
-    for (let j = 1; j < line.length; j++) {
-      const curve = new T.LineCurve3(
-        ...line
-          .slice(j - 1, j + 1)
-          .map(([x, y]) => new V(X(x), Y(y), 88 / 210)),
-      )
-      add(
-        'Gravação AM',
-        new T.TubeGeometry(curve, 1, 0.006, 10, false),
-        polished,
-        cap,
-      )
-    }
+  signature(cap, 0, 1.655, 0.421, 0.00355, polished)
+  const fit = mount(root, cap, 0),
+    ring = fit.collar
   const paper = document.createElement('canvas')
   paper.width = 1024
   paper.height = 992
   const ctx = paper.getContext('2d'),
     map = new T.CanvasTexture(paper)
   map.colorSpace = T.SRGBColorSpace
+  let volume = 100
   function print() {
     ctx.fillStyle = '#f1dfbe'
     ctx.fillRect(0, 0, 1024, 992)
@@ -300,8 +231,8 @@ export function heritage(parent, refresh) {
     for (const [str, y, sz] of [
       ['A M I L L I', 308, 176],
       ['Nº 1712', 508, 156],
-      ['E A U   D E   P A R F U M', 690, 64],
-      ['100 ml',848,84],
+      ['EAU DE PARFUM', 690, 64],
+      [volume + ' ml', 848, 84],
     ]) {
       ctx.font = '600 ' + sz + 'px "Cormorant Garamond",serif'
       ctx.fillText(str, 512, y, 872)
@@ -321,14 +252,19 @@ export function heritage(parent, refresh) {
   label.position.set(X(394.5), Y(459.5), 0.529)
   return {
     root,
+    volume(ml) {
+      if (ml !== volume) {
+        volume = ml
+        print()
+      }
+    },
     jar,
     cap,
     ring,
+    fit,
     liquid,
-    update(level, open, split, macro) {
-      cap.position.y = open * 0.77 + split * 1.39 + macro * 1.8
-      cap.visible = macro < 0.97
-      ring.position.y = split * 0.33
+    update(level, open, split, macro, press = 0) {
+      fit.pose(open, split, macro, press)
       for (let j = 0; j < v.count; j++) {
         const i = 3 * j,
           x = rest[i],

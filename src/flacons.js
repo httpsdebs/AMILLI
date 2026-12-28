@@ -1,3 +1,4 @@
+import { mount, signature } from './encaixe'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -133,56 +134,11 @@ export function flacon(parent, i) {
       7,
     )
   }
-  function monogram(cx, y, z, k) {
-    const paths = [
-      [
-        [-16, -13],
-        [-5, 14],
-        [6, -13],
-      ],
-      [
-        [-12, -4],
-        [2, -4],
-      ],
-      [
-        [-4, -13],
-        [-4, 10],
-        [6, -9],
-        [16, 10],
-        [16, -13],
-      ],
-      [
-        [-20, -13],
-        [-12, -13],
-      ],
-      [
-        [2, -13],
-        [10, -13],
-      ],
-      [
-        [12, -13],
-        [20, -13],
-      ],
-      [
-        [-9, 10],
-        [-4, 10],
-      ],
-      [
-        [16, 10],
-        [21, 10],
-      ],
-    ]
-    const parts = []
-    for (const a of paths)
-      for (let j = 1; j < a.length; j++)
-        parts.push(
-          tube(
-            a.slice(j - 1, j + 1).map(([u, v]) => [cx + u * k, y + v * k, z]),
-            k * 0.86,
-          ),
-        )
-    add('Gravação AM', mergeGeometries(parts), rim, cap)
+  function monogram(x, y, z, k) {
+    signature(cap, x, y, z, k * 0.505, rim)
   }
+  let volume = 100,
+    print
   const relief = []
   let surface = (x, y) => 0.32
   const sprig = (points, r = 0.009) =>
@@ -229,18 +185,25 @@ export function flacon(parent, i) {
         } else c.strokeRect(gap, gap, 1024 - gap * 2, 1024 - gap * 2)
       }
     }
-    c.textAlign = 'center'
-    c.fillStyle = '#152718'
-    for (const [s, size, y] of [
-      ['A M I L L I', sun ? 131 : cedar ? 96 : 112, mist ? 405 : 461],
-      [names[i].toUpperCase(), sun ? 85 : mist ? 87 : 72, mist ? 743 : 684],
-    ]) {
-      c.font = 'bold ' + (size * w) / h + 'px Georgia,serif'
-      c.fillText(s, 512, y, round ? 757 : 875)
-    }
     const map = new T.CanvasTexture(canvas)
     map.colorSpace = T.SRGBColorSpace
     map.anisotropy = 4
+    const ground = c.getImageData(0, 0, 1024, 1024)
+    print = () => {
+      if (ground) c.putImageData(ground, 0, 0)
+      c.textAlign = 'center'
+      c.fillStyle = '#152718'
+      for (const [s, size, y] of [
+        ['A M I L L I', sun ? 115 : cedar ? 85 : 94, 377],
+        [names[i].toUpperCase(), sun ? 76 : mist ? 76 : 63, 574],
+        ['EAU DE PARFUM  ·  ' + volume + ' ml', sun ? 42 : mist ? 51 : 41, 772],
+      ]) {
+        c.font = 'bold ' + (size * w) / h + 'px Georgia,serif'
+        c.fillText(s, 512, y, round ? 714 : 855)
+      }
+      map.needsUpdate = true
+    }
+    print()
     const mat = physical({
       map,
       transparent: mist,
@@ -343,12 +306,9 @@ export function flacon(parent, i) {
         0,
         -1.25,
       )
-      ring(0.283, 0.74, 0.08)
-      ring(0.259, 0.852, 0.16, liquid)
-      ring(0.28, 0.962, 0.075)
-      ring(0.318, 1.022, 0.05)
+      ring(0.253, 0.75, 0.091, liquid)
       for (let k = -3; k <= 3; k++) {
-        const length = 0.796 - 0.071 * Math.abs(k),
+        const length = 0.869 - 0.071 * Math.abs(k),
           width = k === 0 ? 0.296 : 0.205
         const a = -k * 0.314
         const wedge = plate(
@@ -368,11 +328,11 @@ export function flacon(parent, i) {
           gold,
           cap,
           k * 0.089,
-          1.043,
+          0.934,
           0.09 - Math.abs(k) * 0.058,
         ).rotation.z = a
       }
-      monogram(0, 1.535, 0.229, 0.0085)
+      monogram(0, 1.475, 0.229, 0.0085)
       label(0.98, 0.54, -0.061, true)
       sprig(
         [
@@ -422,7 +382,7 @@ export function flacon(parent, i) {
         0,
         -1.274,
       )
-      ring(0.34, 1.126, 0.158)
+
       const half = Array.from({ length: 65 }, (_, j) => [
         0.697 * Math.cos((j * pi) / 64),
         0.638 * Math.sin((j * pi) / 64),
@@ -460,7 +420,7 @@ export function flacon(parent, i) {
         ).scale.y = 1.59
       }
       add(
-        'Colar',
+        'Miolo',
         new T.SphereGeometry(0.039),
         gold,
         root,
@@ -514,10 +474,11 @@ export function flacon(parent, i) {
         0.433 * s.y ** 0.65 * Math.sqrt(Math.max(0, 1 - ((x - s.z) / s.y) ** 2))
       )
     }
-    ring(0.267, 1.166, 0.113, gold, 0.35)
+
     const crystal = glass.clone()
-    crystal.roughness = 0.085
-    crystal.transmission = 0.83
+    crystal.roughness = 0.224
+    crystal.transmission = 0.37
+    crystal.color.set(0xfff5df)
     const g = new T.IcosahedronGeometry(1, 3),
       a = g.attributes.position
     for (let n = 0; n < a.count; n++) {
@@ -526,8 +487,11 @@ export function flacon(parent, i) {
         z = a.getZ(n)
       a.setXYZ(n, 0.58 * x, 0.336 * y * (1 + 0.21 * x), 0.332 * z)
     }
+    // Plane the underside of the stone at the collar while retaining its inclined crown.
+    g.rotateZ(0.325)
+    for (let n = 0; n < a.count; n++) a.setY(n, Math.max(-0.302, a.getY(n)))
     g.computeVertexNormals()
-    add('Pedra', g, crystal, cap, 0.279, 1.518).rotation.z = 0.325
+    add('Pedra', g, crystal, cap, 0.279, 1.518)
     monogram(0.31, 1.498, 0.333, 0.007)
     label(1.01, 0.398, 0.005)
     sprig([
@@ -570,7 +534,7 @@ export function flacon(parent, i) {
       0,
       -0.155,
     )
-    ring(0.463, 0.965, 0.13)
+
     add(
       'Madeira',
       new RoundedBoxGeometry(1.746, 0.63, 0.88, 3, 0.087),
@@ -601,6 +565,7 @@ export function flacon(parent, i) {
     }
   }
   if (relief.length) add('Botânica', mergeGeometries(relief), carved)
+  const fit = mount(root, cap, i)
   const neckX = mist ? 0.35 : 0,
     neckY = rose ? 1.12 : mist ? 1.32 : cedar ? 1.16 : 1.31
   const tubeGlass = physical({
@@ -612,7 +577,7 @@ export function flacon(parent, i) {
     'Tubo',
     tube(
       [
-        [neckX, neckY - 0.1, 0],
+        [neckX, [0, 0.72, 1.105, 0.881, 1.097][i], 0],
         [neckX * 0.85, 0.7, 0],
         [0.02, -0.3, 0],
         [0.11, -0.96, 0.02],
@@ -630,9 +595,15 @@ export function flacon(parent, i) {
     cap,
     neckX,
     neckY,
-    update(level, open, split, macro) {
-      cap.position.y = 0.87 * open + 1.32 * split + 1.8 * macro
-      cap.visible = macro < 0.97
+    fit,
+    volume(ml) {
+      if (ml !== volume) {
+        volume = ml
+        print()
+      }
+    },
+    update(level, open, split, macro, press = 0) {
+      fit.pose(open, split, macro, press)
       for (let j = 0; j < p.count; j++) {
         const y = rest[j * 3 + 1],
           x = rest[j * 3],

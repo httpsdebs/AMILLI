@@ -39,13 +39,32 @@ for (const id of [
 ]) {
   for (const variant of ['', '-m']) audit('images/' + id + variant + '.webp')
 }
+audit('images/macro.webp')
+for (const id of ['1712', 'velours', 'brume', 'bois', 'soleil'])
+  for (const ml of [30, 50]) {
+    audit('images/' + (id === '1712' ? 'retrato' : id) + '-' + ml + '.webp')
+    audit('images/case-' + id + '-' + ml + '.webp')
+  }
 for (const part of ['cap', 'pump', 'body'])
   audit('images/frasco-' + part + '.webp')
-for (const id of ['1712','velours','brume','bois','soleil'])
-  for (const view of ['closed','case']) audit('images/' + view + '-' + id + '.webp')
-for (const id of ['broto-aprovado','estojo-paisagem','flor','fundo'])
+for (const id of ['1712', 'velours', 'brume', 'bois', 'soleil'])
+  for (const view of ['closed', 'case'])
+    audit('images/' + view + '-' + id + '.webp')
+for (const id of ['broto-aprovado', 'estojo-paisagem', 'flor', 'fundo'])
   audit('images/' + id + '.webp')
-for (const id of ['retrato','jardim','sala','lago','cedros','pomar','manha','velas','cinza','lua','poente'])
+for (const id of [
+  'retrato',
+  'jardim',
+  'sala',
+  'lago',
+  'cedros',
+  'pomar',
+  'manha',
+  'velas',
+  'cinza',
+  'lua',
+  'poente',
+])
   for (const variant of ['', '-m']) audit('images/' + id + variant + '.webp')
 const modules = fs.readdirSync('dist/assets').filter((f) => f.endsWith('.js'))
 assert(modules.some((f) => f.startsWith('studio-')))

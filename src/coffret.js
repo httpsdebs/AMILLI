@@ -1,3 +1,4 @@
+import {strokes} from './monogram'
 import { fabrics } from 'virtual:amilli'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -81,10 +82,18 @@ export function coffret(parent, i, gold, refresh, root) {
   ink.fillRect(0, 0, 768, 576)
   ink.fillStyle = '#e3bf77'
   ink.textAlign = 'center'
-  ink.font = '196px serif'
-  ink.fillText('A', 350, 299)
-  ink.font = '142px serif'
-  ink.fillText('M', 427, 299)
+  if(typeof Path2D!=='undefined'){
+    ink.save()
+    ink.translate(250,88)
+    ink.scale(3.75,3.75)
+    ink.strokeStyle=ink.fillStyle
+    for(const [i,path] of strokes.entries()){
+      ink.lineWidth=i===2?.75:1.3
+      ink.stroke(new Path2D(path))
+      if(i===1)ink.fill(new Path2D(path))
+    }
+    ink.restore()
+  }
   ink.font = '53px serif'
   ink.fillText('A M I L L I', 384, 410)
   ink.font = '39px serif'

@@ -81,21 +81,6 @@ export function studio(canvas, refresh = () => {}, backend) {
   bg.frustumCulled = false
   bg.renderOrder = -10
   const gold = mat({ color: 0xe2b566, roughness: 0.27, metalness: 1 })
-  function cyl(r, h, y, material, parent) {
-    const m = mesh(new T.CylinderGeometry(r, r, h, 64), material, parent)
-    m.position.y = y
-    return m
-  }
-  const valve = cyl(0.174, 0.29, 1.534, gold)
-  const hole = cyl(0.045, 0.015, 0, mat({ color: 0x15110a }), valve)
-  hole.rotation.x = Math.PI / 2
-  const nozzle = cyl(0.062, 0.019, 0, gold, valve)
-  nozzle.rotation.x = Math.PI / 2
-  nozzle.position.z = 0.173
-  hole.position.z = 0.188
-  hole.name = 'Saída'
-  const lip = mesh(new T.TorusGeometry(0.047, 0.009, 12, 48), gold, valve)
-  lip.position.z = 0.185
   const jewel = heritage(body, refresh)
   const straw = mesh(
     new T.TubeGeometry(
@@ -114,14 +99,18 @@ export function studio(canvas, refresh = () => {}, backend) {
     jewel.root,
   )
   straw.name = 'Tubo'
-  const pin = cyl(0.062, 0.31, 1.35, gold, jewel.root)
-  pin.name = 'Haste'
-  valve.name = 'Válvula'
+  let start = -5000,
+    canSpray = false
+  function cancel() {
+    start = -5000
+    canSpray = false
+  }
   const models = [jewel],
     cases = []
   let active = 0,
     box
   function variant(i) {
+    cancel()
     const model = (models[i] ??= flacon(body, i))
     for (const candidate of models)
       if (candidate) candidate.root.visible = candidate === model
@@ -129,8 +118,6 @@ export function studio(canvas, refresh = () => {}, backend) {
     box = cases[i] ??= coffret(rig, i, gold, refresh, model.root)
     box.pose(-1)
     active = i
-    valve.position.x = model.neckX || 0
-    valve.scale.setScalar([1, 0.62, 0.67, 0.84, 0.7][i])
     bg.material.uniforms.tone.value.set(
       [0x847439, 0x762039, 0x8ba0a4, 0x754722, 0xc88c44][i],
     )
@@ -156,11 +143,12 @@ export function studio(canvas, refresh = () => {}, backend) {
   )
   scene.add(mist)
   mist.frustumCulled = false
-  let start = -5000
+
   const origins = Array.from({ length: count }, () => new T.Vector3()),
     born = new Uint8Array(count)
   const rays = Array.from({ length: count }, () => new T.Vector3())
   function spray() {
+    if (!canSpray || performance.now() - start < 370) return false
     start = performance.now()
     born.fill(0)
     rays.forEach((r) => {
@@ -171,8 +159,10 @@ export function studio(canvas, refresh = () => {}, backend) {
         speed,
       )
     })
+    return true
   }
   function draw({
+    volume = 100,
     bloom = -1,
     bud,
     angle = 0,
@@ -211,7 +201,7 @@ export function studio(canvas, refresh = () => {}, backend) {
       zoom /
       Math.min(1, camera.aspect * (bloom >= 0 ? 1.04 : 1.45))
     camera.position.y =
-      0.16 + macro * 1.08 + split * 0.69 + open * 0.43 * (1 - macro)
+      0.16 + macro * 0.985 + split * 0.69 + open * 0.43 * (1 - macro)
     const unpack = unbox >= 0,
       opening = unpack ? Math.min(1, unbox) : 0
     box.pose(unbox, true)
@@ -289,15 +279,23 @@ export function studio(canvas, refresh = () => {}, backend) {
       still,
       unpack ? 0 : jewel.root.visible ? 0.012 : 0.075,
     )
-    if (bloom < 0) models[active].update(level, open, split, macro)
+    const model = models[active],
+      { button: valve, outlet: hole } = model.fit
+    canSpray =
+      !still &&
+      body.visible &&
+      (macro > 0.97 ||
+        (unpack && unbox >= 1.99 && unbox <= 2.01 && open > 0.95))
+    if (!canSpray) start = -5000
     const t = (performance.now() - start) / 1000
-    valve.position.y =
-      (models[active].neckY ?? 1.534) +
-      split * 0.69 -
-      0.085 *
-        Math.min(1, t / 0.075) *
-        Math.max(0, 1 - (Math.max(0, t - 0.12) / 0.23) ** 2)
-    const spraying = !still && (macro > 0.5 || (unpack && open > 0.01))
+    const press =
+      T.MathUtils.smoothstep(t, 0, 0.075) *
+      (1 - T.MathUtils.smoothstep(t, 0.126, 0.34))
+    if (bloom < 0) {
+      model.volume(volume)
+      model.update(level, open, split, macro, press)
+    }
+    const spraying = canSpray
     mist.visible = t >= 0.07 && t < 1.6 && body.visible && spraying
     if (mist.visible) {
       const nozzlePos = hole.getWorldPosition(new T.Vector3()),
@@ -332,6 +330,7 @@ export function studio(canvas, refresh = () => {}, backend) {
     draw,
     variant,
     spray,
+    cancel,
     dispose() {
       scene.traverse((o) => {
         o.geometry?.dispose()

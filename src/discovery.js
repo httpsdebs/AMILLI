@@ -1,3 +1,4 @@
+import {strokes} from './monogram'
 import {ids,names,quiz,lines,layers} from './data'
 import {axes,preferences,rank,strongest,petals,perfumes} from './profile'
 const questions=[...quiz,
@@ -19,7 +20,7 @@ async function printProfile(v,name,portrait){
  card.getContext('2d').drawImage(portrait,0,0,420,420)
  const picture=card.toDataURL('image/jpeg',.92)
  const title='AMILLI · '+name
- const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 540 675"><rect width="540" height="675" fill="#192b21"/><g fill="#f0e9db" text-anchor="middle" font-family="Georgia,serif"><path stroke="#c5a66d" fill="none" d="M250 74l20-46 20 46m-39 0V38l19 38 19-38v36m-32-15h26"/><text x="270" y="133" font-size="33">${title}</text><image href="${picture}" x="35" y="215" width="210" height="210"/><g transform="translate(387 320) scale(1.17)">${petals(v)}</g><text x="270" y="559" font-size="23">${traits(v)}</text><text x="270" y="617" font-size="13" letter-spacing="4">PARFUMS BOTANIQUES</text></g></svg>`
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 540 675"><rect width="540" height="675" fill="#192b21"/><g fill="#f0e9db" text-anchor="middle" font-family="Georgia,serif"><g transform="translate(240 20) scale(.84)" stroke="#c5a66d">${strokes.map((d,k)=>'<path d="'+d+'" fill="'+(k===1?'#c5a66d':'none')+'" stroke-width="'+(k===2?.75:1.3)+'"/>').join('')}</g><text x="270" y="133" font-size="33">${title}</text><image href="${picture}" x="35" y="215" width="210" height="210"/><g transform="translate(387 320) scale(1.17)">${petals(v)}</g><text x="270" y="559" font-size="23">${traits(v)}</text><text x="270" y="617" font-size="13" letter-spacing="4">PARFUMS BOTANIQUES</text></g></svg>`
  const a=document.createElement('a')
  a.href=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}))
  a.download='amilli-perfil.svg';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)

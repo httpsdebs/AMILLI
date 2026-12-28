@@ -44,10 +44,8 @@ p{font-size:clamp(21px,2.1vw,42px);line-height:1.22}
 #desabrochar{top:21%}#orvalho{top:35%}#revelacao{top:50%}#anatomia{top:66%}#gesto{top:82%}
 #bloom,#dew,#stage,.frame article,#fog{opacity:0}
 #bloom{background:linear-gradient(90deg,#0b170fe6,#112413bd),url(/images/inicio-m.webp) center/cover}
-#dew{background:url(/images/orvalho.webp) center 54%/cover}
 .frame small,#colecao small,#atelie small,#teste small{color:var(--gold)}
-#bloom small,#dew small{position:absolute;bottom:8%;left:7%;text-shadow:1px 1px 4px #000}
-#dew div{position:absolute;width:10vmin;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 25% 20%,white,transparent 8%),radial-gradient(circle at 60% 82%,#fff9,transparent 25%),url(/images/orvalho.webp) center/240%;box-shadow:inset 2px 3px 6px white,inset -5px -10px 10px #291c0959,2px 8px 15px #2c200c66}
+#bloom small{position:absolute;bottom:8%;left:7%;text-shadow:1px 1px 4px #000}
 #stage{left:42%;width:58%;display:grid;place-items:center}
 canvas{width:100%;height:100%;min-width:0;min-height:0;touch-action:pan-y;cursor:grab}
 #stage{grid-template:100% / 100%}
@@ -137,14 +135,11 @@ h2,#colecao h2{font-size:12vw;margin:14px 0}
 #intro{top:67%}
 }
 
-#dew div{overflow:hidden}
-#dew div.reflection{inset:0;width:100%;transform:none;background:url(/images/retrato-m.webp) center/cover;box-shadow:inset 0 0 14px #fff9}
 #stage canvas{mask-image:linear-gradient(90deg,transparent,#000 24%,#000 76%,transparent),linear-gradient(transparent,#000 12%,#000 92%,transparent);mask-composite:intersect}
 @media(max-aspect-ratio:1/1){#stage canvas{mask-image:linear-gradient(transparent,#000 12%,#000 92%,transparent)}}
 #gesture output{display:block}
 @media(min-aspect-ratio:1001/1000){#hero{left:6.7%}#intro{left:8.4%}}
 @media(max-aspect-ratio:1/1){#model{max-width:100%}}
-#dew canvas{border-radius:50%}
 #stage:has(canvas[hidden]){pointer-events:none!important}
 #herbario{background-color:#f7ecd3}
 #herbario .plate img{mask-image:radial-gradient(ellipse at center,#000 61%,transparent 81%)}
