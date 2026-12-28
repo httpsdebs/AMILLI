@@ -12,10 +12,10 @@ const browser = await chromium.launch({
   args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'],
 })
 try {
-  for (const [width, height] of [
-    [390, 844],
-    [1366, 768],
-    [320, 640],
+  for (const [width, height, quality] of [
+    [390, 844, 'low'],
+    [1366, 768, 'auto'],
+    [320, 640, 'balanced'],
   ]) {
     const page = await browser.newPage({
       viewport: { width, height },
@@ -38,10 +38,11 @@ try {
         errors.push(m.text())
       }
     })
-    await page.addInitScript(() =>
-      localStorage.setItem('amilli.quality', JSON.stringify('balanced')),
+    await page.addInitScript((profile) =>
+      localStorage.setItem('amilli.quality', JSON.stringify(profile)),
+      quality,
     )
-    console.log('Viewport', width, height)
+    console.log('Viewport', width, height, quality)
     const url = new URL(base)
     url.searchParams.set('build', process.env.GITHUB_SHA || 'check')
     const response = await page.goto(url.href, {
@@ -63,6 +64,7 @@ try {
           const canvas = document.querySelector('#model')
           return (
             !canvas.hidden &&
+            document.querySelector('#stage').dataset.rendering === 'webgl' &&
             canvas.width !== 300 &&
             canvas.getContext('webgl2') &&
             !canvas.getContext('webgl2').isContextLost()
@@ -70,17 +72,23 @@ try {
         })
       }
       if (hash === 'revelacao') {
+        assert(await page.locator('#bottle').isHidden(), 'A qualidade não pode desativar o 3D')
         await page.click('#cap')
         await page.waitForFunction(() =>
           document.querySelector('#cap').textContent.includes('Recolocar'),
         )
         await page.click('#rotate')
+        await page.click('#cap')
       }
       if (hash === 'colecao') {
         await page.click('#gift')
         await page.click('#advance')
         await page.waitForSelector('.portrait canvas', { state: 'visible' })
         await page.waitForTimeout(1200)
+        await page.click('#advance')
+        await page.waitForTimeout(1500)
+        await page.click('#lift')
+        await page.waitForFunction(() => document.querySelector('#lift').textContent === 'Recolocar')
       }
       await page.waitForTimeout(500)
       await page.screenshot({
